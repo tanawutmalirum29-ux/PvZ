@@ -1,0 +1,21 @@
+{
+    "extends": "./tsconfig.server.json",
+    "compilerOptions": {
+        "lib": [
+            "ES2022",
+            "DOM",
+            "DOM.Iterable"
+        ],
+        "resolveJsonModule": true,
+        "allowSyntheticDefaultImports": true
+    },
+    "include": [
+        "web/**/*.ts",
+        "assets/scripts/server/**/*.ts",
+        "assets/scripts/shared/**/*.ts"
+    ],
+    "exclude": [
+        "node_modules",
+        "dist"
+    ]
+}
