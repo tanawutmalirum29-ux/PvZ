@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { register } from '../mods/powershots/src/server/index.ts'
+import { register } from '../mods/powershots/src/server/index'
 
 const EXT = 'powershots:shot-count'
 const ruleId = 'powershots:batch-gauntlet-rule'
