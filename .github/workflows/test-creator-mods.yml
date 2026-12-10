@@ -7,6 +7,9 @@ on:
       - 'mods/powershots/**'
       - 'web/**'
       - 'tools/build-cloudflare.mjs'
+      - 'tests/powershots.test.ts'
+      - 'assets/scripts/app/GameApp.ts'
+      - 'build-templates/web-mobile/index.html'
       - '.github/workflows/test-creator-mods.yml'
       - 'package.json'
       - 'package-lock.json'
@@ -16,6 +19,9 @@ on:
       - 'mods/powershots/**'
       - 'web/**'
       - 'tools/build-cloudflare.mjs'
+      - 'tests/powershots.test.ts'
+      - 'assets/scripts/app/GameApp.ts'
+      - 'build-templates/web-mobile/index.html'
       - 'package.json'
       - 'package-lock.json'
 
@@ -37,8 +43,11 @@ jobs:
       - run: npm run mod:test -- dist/mods/creatorchaos
       - run: npm run mod:pack -- mods/powershots
       - run: npm run mod:test -- dist/mods/powershots
+      - run: npm exec -- tsx --test tests/powershots.test.ts
       - run: npm run build:cloudflare
       - run: node --test web/simulation.test.mjs
+      - run: node --check web/app.mjs
+      - run: node --check tools/build-cloudflare.mjs
       - run: test -f dist/cloudflare/index.html
       - name: Publish installable Creator Chaos Mod
         uses: actions/upload-artifact@v4
