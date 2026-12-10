@@ -63,3 +63,10 @@ jobs:
           path: dist/mods/powershots.zip
           if-no-files-found: error
           retention-days: 30
+      - name: Publish Cloudflare site preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-site
+          path: dist/cloudflare/
+          if-no-files-found: error
+          retention-days: 30
