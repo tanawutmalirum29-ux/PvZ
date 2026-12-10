@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101f1d">
+  <meta name="description" content="Our playable PvZ browser edition powered by the original TypeScript game simulation, with original vector visuals.">
+  <title>PvZ · Garden Defense</title>
+  <style>
+    :root{color-scheme:dark;--ink:#ecf5e9;--muted:#a8bdb0;--line:rgba(232,252,216,.15);--gold:#e9c36d;--green:#b4e878;--danger:#ff9e8e}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse 70% 60% at 50% -30%,#38674866,transparent),linear-gradient(145deg,#142825,#0c1919 72%);color:var(--ink);font:15px/1.4 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+    button,select{font:inherit;cursor:pointer}
+    button:disabled{cursor:not-allowed;opacity:.45}
+    button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+    .shell{width:min(1120px,100%);padding:18px clamp(10px,3vw,28px) 26px;margin:auto}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brandmark{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:linear-gradient(140deg,#61894b,#244e38);box-shadow:inset 0 0 0 1px #c7eaa644;font-size:27px}
+    h1{font-size:clamp(20px,3vw,27px);line-height:1.08;letter-spacing:-.04em;margin:0;font-weight:800}
+    .sub{font-size:12px;color:var(--muted);margin-top:4px}
+    .branch{border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--green);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+    .console{padding:15px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(160deg,#203c35aa,#142823ee);box-shadow:0 20px 45px #0005, inset 0 1px #ffffff16}
+    .controls{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+    .left,.right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    select,.btn{color:var(--ink);border:1px solid #bad0b446;background:#16362e;border-radius:12px;padding:10px 12px;min-height:41px;transition:background .12s,border-color .12s}
+    select{max-width:225px;padding-right:18px}
+    .btn:hover:not(:disabled),select:hover{background:#295346;border-color:#c0dfa570}
+    .btn.primary{background:#c6ed81;color:#142e1b;border:0;font-weight:900;box-shadow:inset 0 -3px #7ba541}
+    .btn.primary:hover:not(:disabled){background:#e3f9b0}
+    .switch{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none;font-size:13px;color:var(--muted);padding:8px}
+    .switch input{accent-color:#c4ea8b;width:17px;height:17px}
+    .statbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:13px}
+    .stat{padding:9px 13px;border-radius:12px;background:#09201aaa;border:1px solid #bdd0ae19;min-width:0}
+    .stat .label{color:#aabcb2;text-transform:uppercase;letter-spacing:.12em;font-size:10px;font-weight:800}
+    .stat .value{font-variant-numeric:tabular-nums;font-size:19px;font-weight:850;letter-spacing:-.025em}
+    .stat .value.sun{color:var(--gold)}
+    .deck{display:flex;flex-wrap:wrap;gap:7px;min-height:86px;margin-bottom:12px}
+    .seed{position:relative;isolation:isolate;display:flex;align-items:center;gap:8px;width:calc((100% - 5*7px)/6);min-width:112px;padding:9px;border-radius:12px;border:1px solid #dee2c254;background:linear-gradient(160deg,#426048,#263f31);color:#f8f2d9;text-align:left;overflow:hidden;box-shadow:0 3px #0c1e17}
+    .seed.selected{border:2px solid #f8d279;box-shadow:0 0 0 2px #947b3788}
+    .seed:disabled{opacity:.55}
+    .seed .icon{font-size:26px;line-height:1}
+    .seed .name{font-size:12px;font-weight:750}
+    .seed .cost{font-size:11px;color:#ffde97}
+    .seed .shade{position:absolute;inset:0 0 auto 0;height:var(--charge);background:#05161099;pointer-events:none;z-index:1}
+    .seed .keys{position:absolute;right:6px;bottom:5px;font:700 10px system-ui;color:#def2c7aa}
+    .arena{position:relative;overflow:hidden;border:4px solid #5a6c46;border-radius:16px;background:#427845;box-shadow:inset 0 0 35px #052d12aa}
+    canvas{display:block;width:100%;height:auto;aspect-ratio:800/640;touch-action:manipulation;cursor:crosshair}
+    .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#102320bb;backdrop-filter:blur(4px);z-index:3;padding:20px}
+    .overlay[hidden]{display:none}
+    .modal{width:min(450px,100%);padding:25px 24px;background:linear-gradient(150deg,#254c37,#112c27);border:1px solid #bad89a77;border-radius:20px;box-shadow:0 24px 75px #081711cc;text-align:center}
+    .modal h2{font-size:clamp(22px,4vw,30px);line-height:1.2;margin:0 0 12px}
+    .modal p{color:#d3e2d2;margin:0 0 18px}
+    .modal button{padding:12px 24px}
+    .toast{min-height:28px;padding:8px 4px 0;color:#cce8ca;font-size:13px}
+    .toast.warn{color:var(--danger)}
+    .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:15px;color:#93ab9a;font-size:12px}
+    .foot a{color:#c8dfb7;text-decoration:underline;text-underline-offset:3px}
+    .legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    @media (max-width:800px){.seed{width:calc((100% - 2*7px)/3)}.shell{padding:10px}.console{padding:9px;border-radius:15px}.branch{display:none}.controls{gap:6px}.stat .value{font-size:16px}.stat{padding:7px}.modal{padding:17px}.sub{font-size:11px}}
+    @media (max-width:440px){.seed{min-width:0;padding:6px;gap:4px}.seed .icon{font-size:21px}.seed .name{font-size:10px}.seed .cost{font-size:10px}.seed .keys{display:none}.btn,select{padding:8px;min-height:36px;font-size:12px}.stat .label{font-size:9px}}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><div class="brandmark" aria-hidden="true">🌱</div><div><h1>Garden Defense</h1><div class="sub">Powered by the original PvZ TypeScript simulation · Our browser edition</div></div></div>
+      <div class="branch">PLAYABLE BUILD</div>
+    </header>
+    <main class="console">
+      <div class="controls">
+        <div class="left">
+          <label for="stage" class="sub">STAGE</label>
+          <select id="stage" aria-label="Choose stage"></select>
+          <label class="switch" for="power"><input id="power" type="checkbox"> Power Shots 2ⁿ</label>
+        </div>
+        <div class="right">
+          <button id="speed" class="btn" type="button">Speed 1×</button>
+          <button id="restart" class="btn" type="button">Restart</button>
+          <button id="pause" class="btn" type="button">Pause</button>
+        </div>
+      </div>
+      <div class="statbar" role="status" aria-live="off">
+        <div class="stat"><div class="label">Sun available</div><div class="value sun" id="sun">250</div></div>
+        <div class="stat"><div class="label">Current wave</div><div class="value" id="waves">0 / 5</div></div>
+        <div class="stat"><div class="label">Enemies on lawn</div><div class="value" id="enemies">0</div></div>
+      </div>
+      <div class="deck" id="deck" aria-label="Plant seed cards"></div>
+      <div class="arena">
+        <canvas id="lawn" width="800" height="640" tabindex="0" aria-label="Game lawn. Choose a plant card, then click a tile to plant; click falling suns to collect."></canvas>
+        <div id="overlay" class="overlay">
+          <div class="modal">
+            <h2 id="overlay-title">Defend your garden</h2>
+            <p id="overlay-desc">Choose a seed card, then tap any open tile. Collect falling suns to afford more plants. Your mowers protect each lane once.</p>
+            <button id="overlay-action" class="btn primary" type="button">Start playing</button>
+          </div>
+        </div>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite">Select a card and tap a tile. Tap the suns to collect them.</div>
+    </main>
+    <footer class="foot">
+      <div class="legend"><span>🌻 Tap to collect sunlight</span><span>⌨ 1–6 selects a card</span><span>⏸ Space pauses</span></div>
+      <div>Open-source game logic · <a href="https://github.com/tanawutmalirum29-ux/PvZ" rel="noopener noreferrer">Project source</a> · Vector visuals are original to this browser edition.</div>
+    </footer>
+  </div>
+  <script defer src="./game.js"></script>
+</body>
+</html>
