@@ -1,0 +1,126 @@
+name: Deploy prebuilt genuine PvZ Cocos game
+
+# Alternative to recompiling the specialized Cocos 4 toolchain in CI:
+# stage an ALREADY compiled game from the owner's access-controlled repo.
+# Never substitutes another game, another developer's site, or a status page.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Upload validated real PvZ to Cloudflare (only with asset redistribution rights)'
+        type: boolean
+        default: false
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pvz-real-cocos-web-release
+  cancel-in-progress: false
+
+jobs:
+  verify-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check inputs before downloading private assets
+        shell: bash
+        env:
+          BUILD_REPO: ${{ vars.PVZ_PREBUILT_REPO }}
+          BUILD_TOKEN: ${{ secrets.PVZ_PREBUILT_TOKEN }}
+          PUBLISH: ${{ inputs.publish }}
+          ASSETS_AUTHORIZED: ${{ vars.PVZ_PUBLIC_ASSETS_AUTHORIZED }}
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/main" || { echo "::error::Select branch main to deploy this project's Cocos game"; exit 1; }
+          if [[ ! "$BUILD_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ || -z "$BUILD_TOKEN" ]]; then
+            echo "::error::Configure PVZ_PREBUILT_REPO (owner/private-repo) and secret PVZ_PREBUILT_TOKEN with Contents read permission."
+            exit 1
+          fi
+          if [[ "$PUBLISH" == "true" ]]; then
+            if [[ "$ASSETS_AUTHORIZED" != "yes" ]]; then
+              echo "::error::Public release requires PVZ_PUBLIC_ASSETS_AUTHORIZED=yes only when ALL included visual/audio assets may legally be redistributed."
+              exit 1
+            fi
+            if [[ -z "$CF_TOKEN" || -z "$CF_ACCOUNT" ]]; then
+              echo "::error::Configure CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets for the pvz Worker."
+              exit 1
+            fi
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.PVZ_PREBUILT_REPO }}
+          token: ${{ secrets.PVZ_PREBUILT_TOKEN }}
+          persist-credentials: false
+          lfs: true
+          path: private-cocos-build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Check that the compiled build belongs to this PvZ commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="private-cocos-build/build/web-mobile"
+          test -s "private-cocos-build/pvz-source-commit.txt" || {
+            echo "::error::Private repo must contain pvz-source-commit.txt with the exact Git SHA of this PvZ source."
+            exit 1
+          }
+          actual="$(tr -d '\r\n' < private-cocos-build/pvz-source-commit.txt)"
+          if [[ "$actual" != "$GITHUB_SHA" ]]; then
+            echo "::error::Prebuilt game source SHA differs from this PvZ commit. Rebuild this project's Cocos game from the current main commit."
+            exit 1
+          fi
+          for p in index.html index.js application.js src/import-map.json src/settings.json assets/main/index.js assets/main/config.json assets/resources/config.json cocos-js/cc.js; do
+            test -s "$source_dir/$p" || { echo "::error::Prebuilt Cocos game missing $p"; exit 1; }
+          done
+          grep -q GameCanvas "$source_dir/index.html"
+          grep -q pvz-install-mods "$source_dir/index.html"
+          if ! find "$source_dir/assets/resources" -type f -name base.zip -size +0c -print -quit | grep -q .; then
+            echo "::error::No nonempty Cocos base.zip resource pack is included in the private build."
+            exit 1
+          fi
+          mkdir -p build/web-mobile
+          cp -a "$source_dir/." build/web-mobile/
+          rm -rf private-cocos-build
+          echo 'Verified same-project Cocos build layout and source commit.'
+
+      - name: Package actual Cocos build and the genuine Mods
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build:cloudflare
+          test "$(cat dist/cloudflare/DEPLOYMENT_MODE.txt)" = "real-cocos"
+          test -s dist/cloudflare/index.js
+          test -s dist/cloudflare/mods/powershots.zip
+          grep -q GameCanvas dist/cloudflare/index.html
+          npm run mod:test -- dist/mods/powershots
+
+      - name: Deploy authorized real game to existing Cloudflare Worker
+        if: ${{ inputs.publish }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat dist/cloudflare/DEPLOYMENT_MODE.txt)" = "real-cocos"
+          npx --yes wrangler@4.172.1 deploy --config wrangler.jsonc
+
+      - name: Remove private copyrighted build inputs from runner
+        if: always()
+        shell: bash
+        run: |
+          rm -rf private-cocos-build
+          rm -rf build/web-mobile
+          rm -rf dist/cloudflare
