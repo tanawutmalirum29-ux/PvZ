@@ -1,5 +1,7 @@
 import { BrowserGame, definitions, stages } from './game-core'
 import type { WorldSnapshot, PlantSnapshot, ZombieSnapshot } from '@/shared/protocol'
+import { OriginalArt } from './original-art'
+import { saveLocalArt, restoreLocalArt, forgetLocalArt } from './art-storage'
 
 const canvas = document.querySelector<HTMLCanvasElement>('#lawn')!
 const ctx = canvas.getContext('2d')!
@@ -16,6 +18,9 @@ const speedButton = document.querySelector<HTMLButtonElement>('#speed')!
 const sun = document.querySelector<HTMLDivElement>('#sun')!
 const waves = document.querySelector<HTMLDivElement>('#waves')!
 const enemies = document.querySelector<HTMLDivElement>('#enemies')!
+const artPicker = document.querySelector<HTMLInputElement>('#art-file')!
+const artStatus = document.querySelector<HTMLElement>('#art-status')!
+const artClear = document.querySelector<HTMLButtonElement>('#art-clear')!
 
 let game: BrowserGame
 let snapshot: WorldSnapshot
@@ -27,6 +32,52 @@ let lastHud = 0
 let pointer = { x: -100, y: -100 }
 let overlayHandler: () => void = () => { active = true; overlay.hidden = true }
 let sound: AudioContext | undefined
+let art: OriginalArt | undefined
+let scheduledRedraw = false
+function redrawWhenAssetsArrive(): void {
+    if (scheduledRedraw) return
+    scheduledRedraw = true
+    requestAnimationFrame(() => { scheduledRedraw = false; if (snapshot) draw() })
+}
+/** Only opens local files; never fetches assets from an unauthorized server. */
+async function installArt(file: Blob, remember: boolean): Promise<void> {
+    artStatus.textContent = 'Reading original map, sprites and animation index locally…'
+    const loaded = await OriginalArt.load(file, redrawWhenAssetsArrive)
+    if (remember) {
+        try { await saveLocalArt(file) }
+        catch (error) { msg('Original art loaded for this session, but local browser storage is unavailable.', true); console.warn(error) }
+    }
+    art?.dispose()
+    art = loaded
+    artClear.disabled = false
+    artStatus.textContent = 'Original PvZ art loaded · ' + loaded.spriteCount.toLocaleString() +
+        ' sprites · ' + loaded.reanimCount.toLocaleString() + ' animations'
+    msg('Original lawn and character artwork enabled. Game logic and Mods remain ours.')
+    redrawWhenAssetsArrive()
+}
+artPicker.addEventListener('change', async () => {
+    const file = artPicker.files?.[0]
+    if (!file) return
+    try { await installArt(file, true) }
+    catch (error) {
+        artStatus.textContent = art ? 'Original game art still loaded' : 'Original graphics not installed'
+        msg('Could not open this game resource ZIP: ' + (error instanceof Error ? error.message : String(error)), true)
+        console.error(error)
+    } finally { artPicker.value = '' }
+})
+artClear.addEventListener('click', async () => {
+    art?.dispose(); art = undefined
+    artClear.disabled = true
+    artStatus.textContent = 'Original graphics removed from this browser'
+    try { await forgetLocalArt() }
+    catch (error) { msg('Graphics cleared from this session, but local storage could not be cleared.', true); console.error(error) }
+    redrawWhenAssetsArrive()
+})
+void restoreLocalArt().then(saved => saved && installArt(saved, false)).catch(error => {
+    console.warn('[PvZ] No saved private artwork available', error)
+    artStatus.textContent = 'Original artwork not installed — choose a local ZIP to load'
+})
+
 const faces: Record<string, string> = {
     sunflower: '🌻', peashooter: '🌿', repeater: '🌱',
     wallnut: '🥜', snowpea: '❄️', cherrybomb: '🍒', potatomine: '💥',
@@ -59,7 +110,7 @@ function restart(id = stageSelect.value) {
         active = false; accumulator = 0; lastTime = 0
         pauseButton.textContent = 'Pause'
         show(stages.find(s => s.id === id)?.title ?? 'Garden Defense',
-            'Defend all five rows. Choose a plant above, click an empty tile, and collect falling suns. Every shot, wave and collision is calculated by the original PvZ game engine.',
+            'Defend all five rows with the original PvZ simulation. For the original map and animated characters, load your own licensed Cocos resource ZIP above. Without the ZIP, this is a simplified preview.',
             'Play this stage', () => { active = true; overlay.hidden = true; msg('Collect suns and defend the garden.'); soundTick(440) })
         updateHud()
         draw()
@@ -182,6 +233,10 @@ function eyes(x: number, y: number, gap = 12, size = 5) {
     ellipse(x + gap / 2 + 1, y, size * .38, size * .45, '#112626')
 }
 function drawGarden() {
+    if (art?.drawBackground(ctx)) {
+        rectangle(0, 600, 800, 40, '#173b31')
+        return
+    }
     const bg = ctx.createLinearGradient(0, 0, 800, 640)
     bg.addColorStop(0, '#9cce76'); bg.addColorStop(1, '#346c43')
     rectangle(0, 0, 800, 640, '#3a6041')
@@ -214,6 +269,7 @@ function drawGarden() {
     ctx.font = '900 27px system-ui'; ctx.fillStyle = '#edfbd6'; ctx.fillText('☘ GARDEN DEFENSE', 25, 48)
 }
 function drawPlant(plant: PlantSnapshot, time: number) {
+    if (art?.drawPlant(ctx, plant, time)) return
     const x = plant.x + 40, y = plant.y + 57, kind = label(plant.typeId)
     const sway = Math.sin(time * 1.7 + plant.entityId * .7) * 2
     ellipse(x, y + 19, 29, 8, '#18352177')
@@ -260,6 +316,7 @@ function drawPlant(plant: PlantSnapshot, time: number) {
     }
 }
 function drawZombie(z: ZombieSnapshot, time: number) {
+    if (art?.drawZombie(ctx, z, time)) return
     const x = z.x + 46, y = z.y + 70
     if (z.state === 'dying' || z.state === 'burned') ctx.globalAlpha *= .5
     else ctx.globalAlpha *= z.alpha
@@ -299,6 +356,7 @@ function draw() {
     drawGarden()
     const time = snapshot.gameplayTick / 100
     for (const mower of snapshot.mowers) {
+        if (art?.drawMower(ctx, mower.x + 24, mower.y + 55, time)) continue
         rectangle(mower.x + 4, mower.y + 45, 40, 24, '#b94d4d', 6)
         rectangle(mower.x + 13, mower.y + 26, 29, 22, '#e06a5b', 5)
         ellipse(mower.x + 14, mower.y + 72, 9, 9, '#273631')
@@ -306,6 +364,7 @@ function draw() {
     }
     for (const plant of snapshot.plants) drawPlant(plant, time)
     for (const projectile of snapshot.projectiles) {
+        if (art?.drawProjectile(ctx, projectile)) continue
         const snow = projectile.typeId.includes('snow')
         ellipse(projectile.x + 8, projectile.y + 8 - (projectile.height || 0), 11, 11, snow ? '#b0edff' : '#b2e66b')
         ellipse(projectile.x + 3, projectile.y + 3 - (projectile.height || 0), 3, 4, '#f6ffcd')
@@ -318,6 +377,7 @@ function draw() {
             ellipse(x, y, 26, 25, '#f0df8e')
             ctx.font = '30px system-ui';ctx.fillText('★', x - 16, y + 11)
         } else if (item.typeId.includes('sun')) {
+            if (art?.drawSun(ctx, x, y, item.scale, time)) continue
             ellipse(x, y, 31 * item.scale, 31 * item.scale, '#ffe5a65c')
             for (let a = 0; a < 12; a++) {
                 const angle = a * Math.PI / 6 + time
