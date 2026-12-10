@@ -1,0 +1,6 @@
+{
+  "image": {
+    "type": "sprite-frame",
+    "fixAlphaTransparencyArtifacts": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+    "schemaVersion": 1,
+    "id": "example",
+    "version": "0.1.1",
+    "author": "Uika",
+    "apiVersion": 1,
+    "contentHash": "generated-on-pack",
+    "gameplay": {
+        "nodeModule": "gameplay/node/index.js",
+        "cocosModule": "gameplay/cocos/index.js"
+    },
+    "client": {
+        "module": "client/index.js"
+    }
+}

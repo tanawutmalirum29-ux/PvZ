@@ -1,0 +1,15 @@
+{
+  "example:testing": {
+    "intro": {
+      "sod": "pvz:sod1row",
+      "x": 19,
+      "y": 265,
+      "width": 771,
+      "rolls": [],
+      "readySetPlant": true
+    },
+    "seedGuideSteps": [],
+    "lawnGuideSteps": [],
+    "advice": {}
+  }
+}

@@ -1,0 +1,6 @@
+{
+    "imports": {
+        "@/": "./assets/scripts/",
+        "fflate": "./node_modules/fflate/lib/browser.cjs"
+    }
+}
