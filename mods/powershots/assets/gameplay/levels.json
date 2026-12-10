@@ -1,0 +1,73 @@
+{
+  "powershots:bucket-gauntlet": {
+    "persistent": false,
+    "achievements": false,
+    "board": "pvz:frontyard",
+    "time": "day",
+    "lawnMower": "pvz:lawnmower",
+    "activeRows": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "startingSun": 9990,
+    "firstWaveTicks": 300,
+    "waveCapacity": 50,
+    "seedPackets": [
+      "pvz:peashooter",
+      "pvz:repeater",
+      "pvz:snowpea",
+      "pvz:sunflower",
+      "pvz:wallnut",
+      "pvz:cherrybomb"
+    ],
+    "initialPlants": [
+      {
+        "seedId": "pvz:peashooter",
+        "row": 0,
+        "column": 1
+      },
+      {
+        "seedId": "pvz:peashooter",
+        "row": 1,
+        "column": 1
+      },
+      {
+        "seedId": "pvz:peashooter",
+        "row": 2,
+        "column": 1
+      },
+      {
+        "seedId": "pvz:peashooter",
+        "row": 3,
+        "column": 1
+      },
+      {
+        "seedId": "pvz:peashooter",
+        "row": 4,
+        "column": 1
+      }
+    ],
+    "zombiePool": [
+      {
+        "id": "pvz:buckethead",
+        "points": 1,
+        "weight": 1
+      }
+    ],
+    "rules": {
+      "kind": "powershots:batch-gauntlet-rule",
+      "count": 200,
+      "total": 10000,
+      "batchSize": 50,
+      "intervalTicks": 220,
+      "activeLimit": 160
+    },
+    "award": {
+      "kind": "seed",
+      "id": "pvz:repeater"
+    }
+  }
+}

@@ -59,6 +59,22 @@
                     height: var(--app-height, 100%);
                 }
             }
+            #pvz-install-mods {
+                position: fixed;
+                top: max(8px, env(safe-area-inset-top));
+                right: max(8px, env(safe-area-inset-right));
+                z-index: 99999;
+                border: 1px solid rgba(128, 236, 180, .85);
+                border-radius: 11px;
+                color: #123b31;
+                background: #8eebba;
+                box-shadow: 0 3px 12px #0008;
+                padding: 10px 14px;
+                font: 700 13px system-ui, sans-serif;
+                cursor: pointer;
+                touch-action: manipulation;
+            }
+            #pvz-install-mods:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
         </style>
         <script>
             // The same iOS bug shortens innerHeight by the status bar, which Cocos sizes its canvas from (the game's
@@ -96,6 +112,7 @@
         </script>
     </head>
     <body>
+        <button id="pvz-install-mods" type="button" aria-label="Open Mod Manager">Install Mods</button>
         <div id="GameDiv" cc_exact_fit_screen="true">
             <div id="Cocos3dGameContainer">
                 <canvas
@@ -105,6 +122,12 @@
                 ></canvas>
             </div>
         </div>
+
+        <script>
+            document.getElementById('pvz-install-mods').addEventListener('click', function () {
+                window.dispatchEvent(new Event('pvz:open-mods'))
+            })
+        </script>
 
         <!-- Polyfills bundle. -->
 

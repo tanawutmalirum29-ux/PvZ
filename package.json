@@ -50,7 +50,9 @@
         "build:android:armv7:debug": "cocos build --project . --platform android --build-config build-configs/android-armv7-debug.json --no-interactive",
         "build:android:armv7:release": "cocos build --project . --platform android --build-config build-configs/android-armv7-release.json --no-interactive",
         "compile:android:armv7:debug": "npm run build:android:armv7:debug && cocos make --platform android --dest build/android-armv7-debug",
-        "compile:android:armv7:release": "npm run build:android:armv7:release && cocos make --platform android --dest build/android-armv7-release"
+        "compile:android:armv7:release": "npm run build:android:armv7:release && cocos make --platform android --dest build/android-armv7-release",
+        "build:cloudflare": "node tools/build-cloudflare.mjs",
+        "test:web": "node --test web/simulation.test.mjs"
     },
     "license": "MIT",
     "devDependencies": {

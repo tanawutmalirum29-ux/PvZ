@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0d1828">
+  <meta name="description" content="Self-drawn browser challenge arena for testing original PvZ-style mods.">
+  <title>PVZ Content Lab | 10K Armored Challenge</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="identity"><span class="emblem" aria-hidden="true">✦</span><div><strong>PVZ CONTENT LAB</strong><small>Original-art browser test arena</small></div></div>
+    <nav aria-label="Project"><a href="https://github.com/tanawutmalirum29-ux/PvZ" target="_blank" rel="noopener">GitHub source ↗</a></nav>
+  </header>
+  <main class="layout">
+    <section class="play">
+      <div class="section-title"><div><p class="eyebrow">CHALLENGE 001 / 200 WAVES</p><h1>10,000 Armored Invaders</h1><p>One shooter per lane. Every shot matters. Install the first Mod to multiply damage by powers of two.</p></div><span id="mode" class="mode">STANDARD</span></div>
+      <div class="metric-grid" role="group" aria-label="Game statistics">
+        <div class="metric"><span>Eliminated</span><strong id="killed">0</strong><small>of 10,000</small></div>
+        <div class="metric"><span>Spawned</span><strong id="spawned">0</strong><small id="groups">0 of 200 groups</small></div>
+        <div class="metric"><span>On Field</span><strong id="active">0</strong><small>max 160 living</small></div>
+        <div class="metric"><span>Last Shot</span><strong id="damage">—</strong><small id="shots">2^n after Mod</small></div>
+      </div>
+      <div class="arena-shell"><canvas id="arena" width="1100" height="590" role="img" aria-label="Five lane battlefield with automated green turrets and waves of original armored robots">Your browser needs Canvas support to play.</canvas><div class="arena-overlay" id="overlay"><strong id="overlay-title">READY TO EXPERIMENT?</strong><p id="overlay-copy">Install Power Shots for damage 2, 4, 8, 16… per turret, then start the 10,000-unit challenge.</p></div></div>
+      <div class="controls"><button id="start" class="primary">▶ Start Challenge</button><button id="pause" disabled>Pause</button><button id="next" disabled>Spawn Next Group</button><button id="speed">Speed ×1</button><button id="reset" class="quiet">Reset</button></div>
+      <p class="note" id="progress" aria-live="polite">Ready. Groups arrive in 50-unit batches, not 10,000 at once.</p>
+    </section>
+    <aside class="sidebar" aria-label="Mod workshop">
+      <div class="mod-header"><span class="mod-icon">⬡</span><div><p class="eyebrow">MOD WORKSHOP</p><h2>Install Mods</h2></div></div>
+      <div class="mod-card"><span class="number">MOD #001</span><h3>Power Shots: 2<sup>n</sup></h3><p>Each shooter has its own shot counter: shot 1 deals 2, shot 2 deals 4, shot 3 deals 8. Counts increase only when it fires.</p><div class="formula">Damage = 2<sup>shot number</sup></div><button id="install-default" class="install">Install Power Shots</button><p id="mod-status" class="mod-status" aria-live="polite">Not installed · Default damage 20</p></div>
+      <div class="import"><h3>Install your own configuration</h3><p>Select a safe JSON Mod configuration. No uploaded code or scripts are executed.</p><button id="pick-file" class="secondary">Import .json Mod</button><input id="mod-file" type="file" accept=".json,application/json" hidden></div>
+      <div class="info"><strong>Performance safeguards</strong><p>200 groups × 50 armored robots. A 160-unit living cap delays new groups when the lawn fills. Damage tops out at 2<sup>52</sup> to protect JavaScript numbers.</p></div>
+      <div class="info"><strong>About the two builds</strong><p>This web lab uses original vector drawings, and accepts JSON presets. The Cocos PvZ Remake in the same repository has a separate, compatible gameplay idea packaged as a ZIP Mod; its full web build needs properly licensed game resources.</p></div>
+    </aside>
+  </main>
+  <footer>© PvZ Content Lab · Independent experimental simulation · No original PvZ images, audio or executables included · <a href="https://github.com/tanawutmalirum29-ux/PvZ/blob/main/CLOUDFLARE.md" target="_blank" rel="noopener">Deployment guide</a></footer>
+</body>
+</html>

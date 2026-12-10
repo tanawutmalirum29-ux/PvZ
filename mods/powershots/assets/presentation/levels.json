@@ -1,0 +1,17 @@
+{
+  "powershots:bucket-gauntlet": {
+    "intro": {
+      "sod": "pvz:background1",
+      "x": 12,
+      "y": 0,
+      "width": 773,
+      "sourceX": 232,
+      "rolls": [],
+      "readySetPlant": true,
+      "pan": false
+    },
+    "seedGuideSteps": [],
+    "lawnGuideSteps": [],
+    "advice": {}
+  }
+}

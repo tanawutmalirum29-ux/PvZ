@@ -72,6 +72,8 @@ export class GameApp extends Component {
     private fpsDisplay: FpsDisplay | null = null
     private removeErrorListeners?: () => void
     private removeFocusListeners?: () => void
+    private removeWebModButton?: () => void
+    private webModManaging = false
 
     private get canShowGameUI(): boolean {
         return !!this.node?.isValid && !modFaults.current
@@ -124,6 +126,7 @@ export class GameApp extends Component {
             installLevelProbe(this.controller)
         }
         this.listenForFocusChanges()
+        this.listenForWebModButton()
         // LawnApp::Shutdown saves the level when the window closes (close button, Alt+F4, Cmd+Q).
         game.on(Game.EVENT_CLOSE, this.save, this)
         input.on(Input.EventType.KEY_DOWN, this.onKeyDown, this)
@@ -734,6 +737,22 @@ export class GameApp extends Component {
         })
     }
 
+    /** HTML web build's persistent Install Mods button; game UI stays the authority for ZIP imports. */
+    private listenForWebModButton(): void {
+        if (sys.isNative || typeof window === 'undefined') return
+        const onClick = () => {
+            if (!this.canShowGameUI || this.loading || this.currentPage !== 'main') {
+                this.showAdvice('Open Install Mods from the main menu.')
+                return
+            }
+            if (this.webModManaging) return
+            this.webModManaging = true
+            void this.manageMods().finally(() => { this.webModManaging = false })
+        }
+        window.addEventListener('pvz:open-mods', onClick)
+        this.removeWebModButton = () => window.removeEventListener('pvz:open-mods', onClick)
+    }
+
     onDestroy(): void {
         this.fpsDisplay?.dispose()
         this.fpsDisplay = null
@@ -743,6 +762,7 @@ export class GameApp extends Component {
         this.save()
         this.removeErrorListeners?.()
         this.removeFocusListeners?.()
+        this.removeWebModButton?.()
         game.off(Game.EVENT_CLOSE, this.save, this)
         input.off(Input.EventType.KEY_DOWN, this.onKeyDown, this)
         input.off(Input.EventType.KEY_UP, this.onKeyUp, this)
