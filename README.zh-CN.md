@@ -1,25 +1,17 @@
 <div align="center">
-  <h1>PvZ Remake</h1>
-  <p>基于 COCOS 4 和 TypeScript 的《植物大战僵尸》冒险模式重制项目</p>
+  <h1>PvZ — 创作者模组项目</h1>
+  <p>基于 Cocos 4 和 TypeScript 的 PvZ Remake 玩法修改项目，在本仓库维护。</p>
 
   <p><b>
-    <a href="https://plants-vs-zombies.cc">🎮 在线游玩</a> ·
-    <a href="https://github.com/cheng1559/pvz-remake/releases">📦 下载</a> ·
-    <a href="#模组系统">🧩 模组</a> ·
-    <a href="docs">📖 文档</a> ·
-    <a href="README.md">🌐 English</a>
+    <a href="CLOUDFLARE.md">🌐 网页部署</a> ·
+    <a href="mods/powershots/">🧩 指数伤害模组</a> ·
+    <a href="mods/creatorchaos/">🎬 挑战关卡</a> ·
+    <a href="docs/">📖 文档</a> ·
+    <a href="README.md">English</a>
   </b></p>
-
-  <p>
-    <a href="https://github.com/cheng1559/pvz-remake/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/cheng1559/pvz-remake?style=flat&label=stars&color=yellow"></a>
-    <a href="https://space.bilibili.com/3494365624273288"><img alt="Bilibili: 金色初华犬" src="https://img.shields.io/badge/Bilibili-%E9%87%91%E8%89%B2%E5%88%9D%E5%8D%8E%E7%8A%AC-00a1d6"></a>
-    <a href="https://github.com/cheng1559/cocos4/tree/dev/pvz-remake"><img alt="COCOS 4 引擎分支" src="https://img.shields.io/badge/engine-COCOS%204-55c2e1"></a>
-    <img alt="TypeScript" src="https://img.shields.io/badge/code-TypeScript-3178c6">
-    <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green"></a>
-  </p>
-
-  <img src="docs/images/header.png" alt="PvZ Remake" width="100%">
 </div>
+
+**构建状态：** 本仓库已包含源代码及模组，但尚未包含完整的 Cocos 网页构建及可公开分发的美术音频资源。因此 Cloudflare 只展示部署状态，不跳转到其他开发者的网站，也不会显示另外制作的游戏。参见 [CLOUDFLARE.md](CLOUDFLARE.md)、[LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ## 🌻 项目简介
 
@@ -29,15 +21,15 @@ PvZ Remake 是《植物大战僵尸》PC 版的开源重制项目，以 Steam �
 
 ## 🎮 如何游玩
 
-### 在线游玩
+### 网页构建
 
-网页版为项目的 Web 构建，部署于 [plants-vs-zombies.cc](https://plants-vs-zombies.cc)，支持桌面与移动端浏览器，可作为 PWA 安装到桌面或主屏幕。
+项目可在编译真正的 Cocos 游戏并准备好有权分发的资源后通过浏览器运行。Cloudflare 网站不会将用户转送到其他开发者的网站。参见 [本项目部署指南](CLOUDFLARE.md)。
 
-玩家档案、关卡存档与设置保存在浏览器的 localStorage 中，已安装的模组与资源包保存在 IndexedDB 中。清除站点数据会一并删除上述内容，数据不在设备之间同步。
+玩家档案、存档和设置存储在浏览器本地，手动安装的 ZIP 模组存储在 IndexedDB。
 
-### 下载预构建程序
+### 本项目发布版本
 
-[Releases](https://github.com/cheng1559/pvz-remake/releases) 提供各平台的预构建程序。
+本项目提供的版本将列在 [自己的 GitHub Releases](https://github.com/tanawutmalirum29-ux/PvZ/releases)。在完成网页构建和部署之前，不会宣称网站已能游玩。
 
 ### 自行构建
 
@@ -58,117 +50,12 @@ PvZ Remake 是《植物大战僵尸》PC 版的开源重制项目，以 Steam �
 
 运行导入命令后，构建工具会转换资源并生成基础内容包；生成应用图标需要另行运行图标命令。完整步骤见[开发与构建](#-开发与构建)。
 
-## 🖼️ 游戏截图
+## 🎮 当前创作者内容
 
-### 本体
+- [Power Shots](mods/powershots/) — 每株射手植物的弹丸伤害按 `2^n` 增长，包含 200 组 × 50 只铁桶僵尸的挑战。
+- [Creator Chaos](mods/creatorchaos/) — 三个用于录制视频的实验挑战关卡。
 
-<table>
-  <tr>
-    <td><img src="docs/images/screenshots/loading.png" alt="加载界面" width="250"></td>
-    <td><img src="docs/images/screenshots/main.png" alt="主界面" width="250"></td>
-    <td><img src="docs/images/screenshots/level-1-10.png" alt="冒险 1-10" width="250"></td>
-  </tr>
-  <tr>
-    <td align="center">加载界面</td>
-    <td align="center">主界面</td>
-    <td align="center">冒险 1-10</td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/screenshots/level-2-5.png" alt="冒险 2-5" width="250"></td>
-    <td><img src="docs/images/screenshots/new-plant-award.png" alt="新植物奖励" width="250"></td>
-    <td><img src="docs/images/screenshots/almanac-plant.png" alt="植物图鉴" width="250"></td>
-  </tr>
-  <tr>
-    <td align="center">冒险 2-5：打僵尸</td>
-    <td align="center">新植物奖励</td>
-    <td align="center">植物图鉴</td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/screenshots/achievements.png" alt="成就" width="250"></td>
-    <td><img src="docs/images/screenshots/teams.png" alt="阵营系统" width="250"></td>
-    <td><img src="docs/images/screenshots/mods.png" alt="模组管理器" width="250"></td>
-  </tr>
-  <tr>
-    <td align="center">成就</td>
-    <td align="center">阵营系统</td>
-    <td align="center">模组管理器</td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/screenshots/level-cheatseed.png" alt="全卡模式：选卡" width="250"></td>
-    <td><img src="docs/images/screenshots/almanac-cheatseed.png" alt="全卡模式：图鉴" width="250"></td>
-    <td><img src="docs/images/screenshots/dlc-button-level.png" alt="扩展按钮资源包" width="250"></td>
-  </tr>
-  <tr>
-    <td align="center">全卡模式：选卡</td>
-    <td align="center">全卡模式：图鉴</td>
-    <td align="center">扩展按钮资源包</td>
-  </tr>
-</table>
-
-### 宽屏拓展与 HD 资源包
-
-<table>
-  <tr>
-    <td><img src="docs/images/screenshots/hd-widescreen-level.png" alt="宽屏关卡" width="250"></td>
-    <td><img src="docs/images/screenshots/hd-widescreen-almanac.png" alt="宽屏图鉴" width="250"></td>
-    <td><img src="docs/images/screenshots/hd-widescreen-achievements.png" alt="宽屏成就" width="250"></td>
-  </tr>
-  <tr>
-    <td align="center">关卡</td>
-    <td align="center">图鉴</td>
-    <td align="center">成就</td>
-  </tr>
-</table>
-
-### 江南 PvZ2 资源包
-
-<table>
-  <tr>
-    <td><img src="docs/images/screenshots/jiangnan-pvz2-loading.png" alt="加载界面" width="250"></td>
-    <td><img src="docs/images/screenshots/jiangnan-pvz2-menu.png" alt="主界面与选项" width="250"></td>
-    <td><img src="docs/images/screenshots/jiangnan-pvz2-level.png" alt="关卡" width="250"></td>
-  </tr>
-  <tr>
-    <td align="center">加载界面</td>
-    <td align="center">主界面与选项</td>
-    <td align="center">关卡</td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/screenshots/jiangnan-pvz2-almanac-plant.png" alt="植物图鉴" width="250"></td>
-    <td><img src="docs/images/screenshots/jiangnan-pvz2-almanac-zombie.png" alt="僵尸图鉴" width="250"></td>
-    <td><img src="docs/images/screenshots/jiangnan-pvz2-achievements.png" alt="成就" width="250"></td>
-  </tr>
-  <tr>
-    <td align="center">植物图鉴</td>
-    <td align="center">僵尸图鉴</td>
-    <td align="center">成就</td>
-  </tr>
-</table>
-
-### HD 汉化资源包
-
-<table>
-  <tr>
-    <td><img src="docs/images/screenshots/zh-cn-hd-main.png" alt="主界面" width="250"></td>
-    <td><img src="docs/images/screenshots/zh-cn-hd-user.png" alt="玩家档案" width="250"></td>
-    <td><img src="docs/images/screenshots/zh-cn-hd-achievements.png" alt="成就" width="250"></td>
-  </tr>
-  <tr>
-    <td align="center">主界面</td>
-    <td align="center">玩家档案</td>
-    <td align="center">成就</td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/screenshots/zh-cn-hd-almanac-plant.png" alt="植物图鉴" width="250"></td>
-    <td><img src="docs/images/screenshots/zh-cn-hd-almanac-zombies.png" alt="僵尸图鉴" width="250"></td>
-    <td><img src="docs/images/screenshots/zh-cn-hd-help.png" alt="帮助" width="250"></td>
-  </tr>
-  <tr>
-    <td align="center">植物图鉴</td>
-    <td align="center">僵尸图鉴</td>
-    <td align="center">帮助</td>
-  </tr>
-</table>
+真正的游戏截图会在使用有权分发的资源完成 Cocos 构建之后再添加。
 
 ## ✨ 新增功能
 
@@ -183,17 +70,13 @@ PvZ Remake 是《植物大战僵尸》PC 版的开源重制项目，以 Steam �
 
 多个模组可以同时启用并互相叠加。例如 HD 包和汉化包一起使用时，汉化包只替换带文字的图片，其余图片仍来自 HD 包。模组也可以修改其他模组的定义，或为其他模组提供翻译。模组记录的数据会随关卡存档一起保存。
 
-#### 示例模组
+#### 本项目模组
 
-| 模组 | 内容 |
+| 模组 | 功能 |
 | --- | --- |
-| [宽屏拓展](https://github.com/cheng1559/pvz-remake/releases/tag/mod-widescreen-0.1.1) | 将画面扩展到 4:3 至 21:9，并替换为宽屏主界面与背景 |
-| [宽屏版背景音乐](https://github.com/cheng1559/pvz-remake/releases/tag/mod-hd-bgm-0.1.1) | 以 PvZ 宽屏版的配乐替换游戏音乐 |
-| [江南 PvZ2 资源包](https://github.com/cheng1559/pvz-remake/releases/tag/mod-jiangnan-pvz2-0.1.1) | 移植江南游戏开发社《PVZ2PAK 年度版》的美术、动画与音效 |
-| [汉化资源包](https://github.com/cheng1559/pvz-remake/releases/tag/mod-zh-cn-0.1.1) | 简体中文文本、字体与界面图片，译文取自官方中文年度加强版 |
-| [HD 资源包](https://github.com/cheng1559/pvz-remake/releases/tag/mod-hd-0.1.1) | 全部图像 2 倍、位图字体 4 倍的高清资源 |
-| [HD 汉化资源包](https://github.com/cheng1559/pvz-remake/releases/tag/mod-zh-cn-hd-0.1.1) | 高清资源与简体中文的合并包，可单独使用 |
-| [扩展按钮资源包](https://github.com/cheng1559/pvz-remake/releases/tag/mod-dlc-buttons-0.1.1) | 加入加速、冻结按钮，并将选卡界面的翻页文字改为箭头按钮 |
+| [Power Shots](mods/powershots/) | 每株植物的弹丸伤害按 `2^n` 增长，包含分 200 组出现的 10,000 只铁桶僵尸。 |
+| [Creator Chaos](mods/creatorchaos/) | 三个用于视频创作的挑战关卡。 |
+| [模组模板](mods/example/) | 开发 ZIP 模组的示例。 |
 
 #### 运行机制
 
@@ -410,32 +293,9 @@ flowchart LR
 
 ### 环境准备
 
-项目依赖两个分叉仓库，均使用 `dev/pvz-remake` 分支：
+游戏使用 Cocos 4 和 TypeScript，依赖兼容的 Cocos CLI 与引擎分支。具体工具链版本以及使用自行提供的兼容工具链构建项目的方法请参见 [开发文档](docs/DEVELOPMENT.zh-CN.md)。完整游戏构建还需要有权使用和分发的资源。
 
-| 仓库 | 用途 |
-| --- | --- |
-| [cocos-cli](https://github.com/cheng1559/cocos-cli/tree/dev/pvz-remake) | 命令行工具，负责预览、构建和原生打包 |
-| [cocos4](https://github.com/cheng1559/cocos4/tree/dev/pvz-remake) | 游戏引擎，包含本项目对原生平台的修改 |
-
-所需环境：
-
-- Node.js 22.17.0 与 `node-gyp`；
-- Python 3.10 及以上，以及 Pillow、NumPy、ffmpeg（用于转换游戏资源）；
-- 构建原生版本时，还需要对应平台的开发工具，如构建 macOS 和 iOS 版本需要 Xcode。
-
-在游戏仓库之外安装命令行工具，并把引擎放到它的 `packages/engine` 目录：
-
-```sh
-git clone --branch dev/pvz-remake https://github.com/cheng1559/cocos-cli.git
-cd cocos-cli
-git clone --branch dev/pvz-remake https://github.com/cheng1559/cocos4.git packages/engine
-git clone --depth 1 --branch v4.0.0-10 https://github.com/cocos/cocos-engine-external.git packages/engine/native/external
-npm install -g node-gyp
-npm run install:engine
-npm install
-npm run build
-npm link
-```
+环境要求：Node.js 22、Python 3.10+、Pillow、NumPy、ffmpeg。以下构建命令需要先安装兼容的 Cocos 工具链并准备游戏资源。
 
 ### 导入资源与预览
 

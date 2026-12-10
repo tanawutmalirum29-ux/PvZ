@@ -392,7 +392,7 @@ export class GameApp extends Component {
                     width: 500, height: 300,
                     title: ui.text('ADVENTURE_THANKS_HEADER'), message: ui.text('ADVENTURE_THANKS_BODY'),
                     buttons: [
-                        { text: 'GitHub', onClick: () => sys.openURL('https://github.com/cheng1559/pvz-remake') },
+                        { text: 'GitHub', onClick: () => sys.openURL('https://github.com/tanawutmalirum29-ux/PvZ') },
                         { text: ui.text('DIALOG_BUTTON_OK'), onClick: dialog => dialog.onConfirm() },
                     ],
                 })

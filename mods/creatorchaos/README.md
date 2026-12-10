@@ -36,4 +36,4 @@ Change `assets/gameplay/levels.json` to adjust starting sun, initial plants, see
 
 This Mod contains only definitions referring to the licensed base-game resources. The PvZ Remake engine still requires legally sourced content or fully independently created replacements. Do not commit or upload copyrighted `main.pak`, executables or third-party art/audio.
 
-Upstream engine: https://github.com/cheng1559/pvz-remake (MIT; original attribution retained).
+Code licensing and source attribution: see [LICENSE](../../LICENSE) and [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).

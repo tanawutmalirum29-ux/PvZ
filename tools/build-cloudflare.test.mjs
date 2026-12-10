@@ -12,15 +12,18 @@ function build(src, out) {
         env: { ...process.env, PVZ_COCOS_WEB_BUILD: src, PVZ_CLOUDFLARE_OUTPUT: out },
     })
 }
-test('No Cocos resources: NEVER publish the old stand-in game; redirect to the real upstream remake', () => {
+test('Without Cocos assets, publish only our own status and never redirect visitors', () => {
     const temp = mkdtempSync(join(tmpdir(), 'pvz-cf-'))
     try {
         const src = join(temp, 'not-built'), out = join(temp, 'deploy')
         const run = build(src, out)
         assert.equal(run.status, 0, run.stderr)
-        assert.match(readFileSync(join(out, 'DEPLOYMENT_MODE.txt'), 'utf8'), /^upstream-redirect/)
-        assert.match(readFileSync(join(out, '_redirects'), 'utf8'), /\/ https:\/\/plants-vs-zombies\.cc\/ 302/)
-        assert.match(readFileSync(join(out, 'index.html'), 'utf8'), /upstream playable PvZ Remake/)
+        assert.match(readFileSync(join(out, 'DEPLOYMENT_MODE.txt'), 'utf8'), /^assets-required/)
+        const html = readFileSync(join(out, 'index.html'), 'utf8')
+        assert.match(html, /Game build not available yet/)
+        assert.match(html, /github\.com\/tanawutmalirum29-ux\/PvZ/)
+        assert.doesNotMatch(html, /plants-vs-zombies\.cc|cheng1559|http-equiv="refresh"/)
+        assert.equal(existsSync(join(out, '_redirects')), false)
         assert.equal(existsSync(join(out, 'app.mjs')), false)
         assert.equal(existsSync(join(out, 'style.css')), false)
         assert.equal(existsSync(join(out, 'mods/powershots.zip')), true)

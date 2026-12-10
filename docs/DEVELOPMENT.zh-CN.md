@@ -19,19 +19,16 @@
 
 ## 工具链
 
-PvZ Remake 使用两个工具链仓库的 `dev/pvz-remake` 分支。游戏在 `package.json` 中声明的 Creator 版本为 `4.0.0-alpha.35`。CLI 从 `packages/engine` 读取引擎源码。
+本项目需要**兼容的 Cocos 4 CLI 与引擎**，历史验证版本为 `dev/pvz-remake` 分支：CLI `409c35b`、引擎 `a2df3bd`，并在 `package.json` 中声明 Creator `4.0.0-alpha.35`。本仓库**未包含完整 CLI 或引擎副本**。
 
-| 仓库 | 作用 | v0.2.1 核对的版本 |
-| --- | --- | --- |
-| [cheng1559/cocos-cli](https://github.com/cheng1559/cocos-cli/tree/dev/pvz-remake) | 提供 `cocos preview`、`cocos build` 和 `cocos make`，包括 IPA 打包。 | [`409c35b`](https://github.com/cheng1559/cocos-cli/commit/409c35bdf1294df45809dc3dcbf1a7b7116c032f) |
-| [cheng1559/cocos4](https://github.com/cheng1559/cocos4/tree/dev/pvz-remake) | 提供运行时与原生引擎，包括原生鼠标指针、低分辨率摄像机的指针输入、模块音乐的音频流、macOS 触屏与触控板滚动，以及 DPI 和音频播放的修复。 | [`a2df3bd`](https://github.com/cheng1559/cocos4/commit/a2df3bd432c1aa1947a8c53e22d52ba3acb7a188) |
-
-全新搭建工具链时，请在游戏仓库之外进行。CLI 的安装说明使用 Node.js 22.17.0 和 `node-gyp`。其默认的 `npm run init` 会按 `repo.json` 选用上游引擎；下面的命令则把本游戏的引擎分叉放到引擎目录，并按两个分叉共同声明的标签获取原生库。
+请先设置自己有权使用的兼容源码或镜像地址。玩家网站及这些构建命令不内置其他开发者的 GitHub 地址。
 
 ```sh
-git clone --branch dev/pvz-remake https://github.com/cheng1559/cocos-cli.git
+: "${PVZ_COCOS_CLI_GIT_URL:?请设置兼容 Cocos CLI 仓库地址}"
+: "${PVZ_COCOS_ENGINE_GIT_URL:?请设置兼容 Cocos 引擎仓库地址}"
+git clone --branch dev/pvz-remake "$PVZ_COCOS_CLI_GIT_URL" cocos-cli
 cd cocos-cli
-git clone --branch dev/pvz-remake https://github.com/cheng1559/cocos4.git packages/engine
+git clone --branch dev/pvz-remake "$PVZ_COCOS_ENGINE_GIT_URL" packages/engine
 git clone --depth 1 --branch v4.0.0-10 https://github.com/cocos/cocos-engine-external.git packages/engine/native/external
 npm install -g node-gyp
 npm run install:engine
@@ -41,7 +38,14 @@ npm link
 cocos --help
 ```
 
-如果 `cocos4` 放在单独的检出目录中，可以在 `cocos-cli/packages/engine` 建立指向它的目录符号链接（Windows 上可用目录联接）。在 CLI 根目录执行 `git -C packages/engine remote get-url origin` 和 `git -C packages/engine rev-parse HEAD`，即可确认将要构建的是哪个引擎。
+检查实际安装的修订：
+
+```sh
+git -C packages/engine rev-parse HEAD
+git rev-parse HEAD
+```
+
+需要 Node.js 22.17+、Python 3.10+、Pillow、NumPy 和 ffmpeg。若尚未提供兼容工具链及可合法使用的游戏资源，仅运行 `npm ci` 无法编译出完整游戏。
 
 ## 原版游戏文件
 
@@ -195,7 +199,7 @@ npm run build:web:debug
    分片和基础内容包的哈希记录在 `dist/pages.json` 中。构建中找不到唯一一处可修改的 `.zip` 下载器时会报错，例如修改了基础内容包的加载方式或代码压缩工具之后。
 3. `npm run verify:pages -- <部署地址>` 检查一次部署：入口文件和引擎与准备好的文件一致，且部署中的下载器能把分片拼接成原来的基础内容包。
 
-推送 `v*` 标签时，CI（`.github/workflows/build.yml`）会在其他平台构建完成后部署这份构建：先部署为预览并检查，再部署到 Pages 项目 `pvz-remake` 的正式环境，即 plants-vs-zombies.cc。仓库需要配置密钥 `CLOUDFLARE_API_TOKEN`（具有 Cloudflare Pages 编辑权限的令牌）和 `CLOUDFLARE_ACCOUNT_ID`。
+本仓库使用自己的 [Cloudflare Worker 部署配置](../CLOUDFLARE.md)。旧项目的发布标签及外部网站与本项目部署无关；只有在准备好有权分发的资源与完整 Cocos 构建后，才能在本站部署真正的游戏。
 
 ### Windows
 
