@@ -40,23 +40,23 @@ export function register({ host, assets }: Context): void {
         return result
     })
 
-    // These settings are FLAT fields on level.rules (no nested .settings object).
-    // The pacer runs in the tutorial phase so it can delay a batch BEFORE
-    // the game's built-in spawn phase materializes another 50 zombies.
+    // parseLevelRule converts the source JSON's extra fields into rules.settings.
+    // Run the pacer in tutorial phase BEFORE the built-in spawn system,
+    // or a full batch could already have exceeded the active-zombie cap.
     registry.levelRules.register(assets.id, RULE, {
         validate(rule: any, level: any, _definitions: any, name: string) {
-            const s = rule
+            const s = rule.settings
             if (rule.kind !== RULE || rule.count !== 200 || s.total !== 10000 || s.batchSize !== 50 ||
                 !Number.isSafeInteger(s.intervalTicks) || s.intervalTicks < 50 ||
                 !Number.isSafeInteger(s.activeLimit) || s.activeLimit < 100 || s.activeLimit > 500 ||
-                Object.keys(s).some(key => !['kind', 'count', 'total', 'batchSize', 'intervalTicks', 'activeLimit'].includes(key)) ||
+                Object.keys(s).some(key => !['total', 'batchSize', 'intervalTicks', 'activeLimit'].includes(key)) ||
                 level.waveCapacity !== 50) {
                 throw new Error(`${name} needs 200 groups of 50 (10,000), a valid interval, and a bounded active cap`)
             }
         },
         draft(rule: any) {
             return Array.from({ length: rule.count }, () => ({
-                zombies: Array.from({ length: rule.batchSize }, () => 'pvz:buckethead'),
+                zombies: Array.from({ length: rule.settings.batchSize }, () => 'pvz:buckethead'),
                 points: 0,
             }))
         },
@@ -74,7 +74,7 @@ export function register({ host, assets }: Context): void {
                         for (const zombie of world.zombies) {
                             if (zombie.health > 0 && ['walking', 'eating', 'airborne'].includes(zombie.state)) living++
                         }
-                        const { intervalTicks, activeLimit, batchSize } = level.definition.rules
+                        const { intervalTicks, activeLimit, batchSize } = level.definition.rules.settings
                         if (living + batchSize > activeLimit) {
                             // A full lawn delays the next group; never materialize 10k at once.
                             waves.nextWaveAtTick = Math.max(waves.nextWaveAtTick, tick + 60)
