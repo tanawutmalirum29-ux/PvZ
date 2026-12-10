@@ -64,18 +64,21 @@ test('mod defines 200 batches of 50, and pausing spawn when capped',()=>{
   const {rules,LevelStateResource,WaveResource}=harness()
   const rule=rules.get(ruleId)
   assert.ok(rule)
-  // The level JSON is authoritative. It stores rule settings as FLAT keys.
-  // The old test used a fictional nested .settings property and never checked
-  // the real level, so the Mod could pass tests but fail to load.
+  // Read the real level JSON and parse it using the engine, not a mock rule.
+  // The source file has flat keys; parseLevelRule moves them into settings.
   const modLevels=JSON.parse(readFileSync('mods/powershots/assets/gameplay/levels.json','utf8'))
-  const level=modLevels['powershots:bucket-gauntlet']
-  const configuration=level.rules
-  assert.equal(configuration.kind,ruleId)
+  const sourceLevel=modLevels['powershots:bucket-gauntlet']
+  assert.equal(sourceLevel.rules.kind,ruleId)
+  assert.equal(sourceLevel.rules.batchSize,50,'source JSON writes flat settings')
   const definitions=parseGameplayDefinitions(readGameplaySource('definitions'))
   const baseLevels=readGameplaySource('levels')
   Object.assign(baseLevels.levels,modLevels)
   const parsed=parseGameplayLevels(baseLevels,definitions)
-  assert.ok(parsed.levels['powershots:bucket-gauntlet'])
+  const level=parsed.levels['powershots:bucket-gauntlet']
+  assert.ok(level)
+  const configuration=level.rules
+  assert.equal(configuration.kind,ruleId)
+  assert.equal(configuration.settings.batchSize,50,'the real level parser stores settings in rules.settings')
   rule.validate(configuration,level,definitions,'powershots:bucket-gauntlet.rules')
   const waves=rule.draft(configuration,level,definitions)
   assert.equal(waves.length,200)
