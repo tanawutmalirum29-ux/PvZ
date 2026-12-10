@@ -45,6 +45,22 @@ A deployable build MUST report "real-cocos", include the original Cocos HTML/JS 
 
 The staging script uses the original Cocos package:pages tool to split the resource ZIP into Cloudflare-compatible chunks. It also includes the actual Cocos Power Shots Mod ZIP at /mods/powershots.zip.
 
+## Why the December 10, 2026 source-only Cloudflare deployment failed
+
+The error "Cannot publish PvZ: real Cocos web release is missing at /opt/buildhome/repo/build/web-mobile" means the Cloudflare Git build checked out the game source **without compiling its Cocos scene and resource pack**.
+
+This is not an npm, Cloudflare cache, Wrangler, or Node.js issue. The repo does not include the compiled engine, required Cocos toolchain or licensed art and character animations. Retrying with the same inputs cannot create them.
+
+### Stop repeat failures while keeping the actual game deployable
+
+1. In Cloudflare, open **Workers & Pages > pvz > Settings > Builds** and choose **Disconnect** to stop automatic source-only builds. This does not take down the current deployment.
+2. In GitHub Actions, run **Build the real PvZ Cocos game** with your permitted game resources and compatible Cocos toolchain configured.
+3. When you are authorized to redistribute the build's bundled resources, choose **Publish=true** to deploy the real compiled game to the existing Cloudflare Worker.
+
+Cloudflare Workers Builds settings are held in your Cloudflare account and **cannot be disabled by a change to wrangler.jsonc**. If you leave Cloudflare's Git integration active, configure its build machine with the complete authorized resources and Cocos toolchain; otherwise source-only Wrangler commands will keep failing.
+
+GitHub Actions workflow: https://github.com/tanawutmalirum29-ux/PvZ/actions/workflows/build-real-cocos-web.yml
+
 ## What Cloudflare does if no build is present
 
 wrangler.jsonc runs npm run build:cloudflare before deploying. When the actual Cocos build is missing, it now throws a descriptive error and refuses to publish an imitation or status page. Any older previously deployed placeholder can remain visible until replaced by a successful genuine-game release.

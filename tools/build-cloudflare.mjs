@@ -43,14 +43,18 @@ function verifyCocosBuild(path) {
 // must not accidentally publish a stale placeholder from an earlier deploy.
 rmSync(output, { recursive: true, force: true })
 if (!existsSync(source) || !statSync(source).isDirectory()) {
-    throw new Error(
-        `Cannot publish PvZ: real Cocos web release is missing at ${source}. ` +
-        'This repo has the gameplay source but not the compiled engine or licensed art/animation resources. ' +
-        'Prepare the real build (npm run build:content && npm run build:web:release) ' +
-        'or run the Build Real PvZ Web workflow with your own permitted resources. ' +
-        'No placeholder game or external redirect will be deployed.'
-    )
+    console.error([
+        'Cannot publish PvZ: real Cocos web release is missing at ' + source,
+        'Cause: Cloudflare Workers Builds checked out the Git source, but did not compile Cocos or generate its map and character resource pack.',
+        'Missing: licensed game art/animations to create assets/resources/base.zip, and the matching Cocos 4 compiler.',
+        'Fix: use GitHub Actions > Build the real PvZ Cocos game, with authorized private resources and compatible toolchain URLs.',
+        'https://github.com/tanawutmalirum29-ux/PvZ/actions/workflows/build-real-cocos-web.yml',
+        'If using GitHub Actions to deploy, disconnect the automatic source-only integration: Cloudflare > Workers & Pages > pvz > Settings > Builds > Disconnect.',
+        'No placeholder game or external redirect has been deployed.'
+    ].join('\n'))
+    process.exit(1)
 }
+
 verifyCocosBuild(source)
 console.log('[PvZ] Packaging OUR genuine compiled Cocos web release')
 run(['run', 'package:pages', '--', source, output])
