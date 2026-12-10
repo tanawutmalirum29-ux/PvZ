@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { register } from '../mods/powershots/src/server/index'
+import { readFileSync } from 'node:fs'
+import { readGameplaySource } from '../tools/mod/content'
+import { parseGameplayDefinitions, parseGameplayLevels } from '../assets/scripts/shared/content/gameplay'
 
 const EXT = 'powershots:shot-count'
 const ruleId = 'powershots:batch-gauntlet-rule'
@@ -61,10 +64,20 @@ test('mod defines 200 batches of 50, and pausing spawn when capped',()=>{
   const {rules,LevelStateResource,WaveResource}=harness()
   const rule=rules.get(ruleId)
   assert.ok(rule)
-  const configuration={count:200,settings:{total:10000,batchSize:50,intervalTicks:220,activeLimit:160}}
-  const level={waveCapacity:50}
-  rule.validate(configuration,level,null,'test')
-  const waves=rule.draft(configuration,level,{})
+  // The level JSON is authoritative. It stores rule settings as FLAT keys.
+  // The old test used a fictional nested .settings property and never checked
+  // the real level, so the Mod could pass tests but fail to load.
+  const modLevels=JSON.parse(readFileSync('mods/powershots/assets/gameplay/levels.json','utf8'))
+  const level=modLevels['powershots:bucket-gauntlet']
+  const configuration=level.rules
+  assert.equal(configuration.kind,ruleId)
+  const definitions=parseGameplayDefinitions(readGameplaySource('definitions'))
+  const baseLevels=readGameplaySource('levels')
+  Object.assign(baseLevels.levels,modLevels)
+  const parsed=parseGameplayLevels(baseLevels,definitions)
+  assert.ok(parsed.levels['powershots:bucket-gauntlet'])
+  rule.validate(configuration,level,definitions,'powershots:bucket-gauntlet.rules')
+  const waves=rule.draft(configuration,level,definitions)
   assert.equal(waves.length,200)
   assert.equal(waves.reduce((sum:any,x:any)=>sum+x.zombies.length,0),10000)
   assert.ok(waves.every((wave:any)=>wave.zombies.length===50 && wave.zombies.every((id:string)=>id==='pvz:buckethead')))
@@ -74,7 +87,9 @@ test('mod defines 200 batches of 50, and pausing spawn when capped',()=>{
     resources:{get(id:symbol){return id===LevelStateResource?state:plan}},
     zombies:Array.from({length:145},()=>({health:100,state:'walking'})),
   }
-  const system=rule.systems()[0].system
+  const [pacer]=rule.systems()
+  assert.equal(pacer.phase,'tutorial','must delay groups BEFORE built-in wave spawn')
+  const system=pacer.system
   system.run({world,tick:100})
   assert.equal(plan.nextWaveAtTick,3000)
   plan.nextWaveAtTick=120
