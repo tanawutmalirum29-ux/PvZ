@@ -1,61 +1,73 @@
-# Deploy the real PvZ Remake to Cloudflare Workers
+# PvZ — Cloudflare Worker Deployment
 
-The repository contains **one real game**, the TypeScript/Cocos 4 PvZ Remake derived from [cheng1559/pvz-remake](https://github.com/cheng1559/pvz-remake). The prior independently drawn `web/` simulation was a mistake; it has been removed.
+This repository is the source of **our own Cocos 4 PvZ Mod project**. It is not a proxy or redirect to another developer's website.
 
-## What is online right now?
+## What the current build can do
 
-- The code, a Power Shots gameplay ZIP Mod and its buckethead challenge are in this repository.
-- **A full Cocos build is not in Git.** The upstream remake converts art/animation/audio/text from a properly obtained original game's `main.pak` and `PlantsVsZombies.exe`; this repo intentionally lacks those binaries and the resulting `assets/resources/base.zip`.
-- Unless a complete Cocos release is available, `npm run build:cloudflare` generates only an **explicit redirect** to the upstream developer's actual playable remake at [plants-vs-zombies.cc](https://plants-vs-zombies.cc/), plus a downloadable Power Shots ZIP Mod at `/mods/powershots.zip`. It never builds another game or republishes images scraped from a third-party site.
-- This redirect lets visitors play the **real upstream game**, but it is **not our own self-hosted game**, and the Mod is **not preinstalled** in its separate origin. Download the ZIP and install via the real game's **Options → Mods → Import → Apply**, then restart and enter `/level powershots:bucket-gauntlet` in its debug console.
+- **Source and Mods:** Gameplay source, the genuine Cocos ZIP Mod `Power Shots`, and the 10,000 buckethead challenge are maintained here.
+- **The playable Cocos build:** Not in Git. To use the actual Cocos graphics, animation, audio and menus, the build environment must have a compatible Cocos 4 toolchain and the game's required resources with **distribution rights**.
+- **Cloudflare fallback:** If `build/web-mobile` is absent, `npm run build:cloudflare` creates a plain **build-status page** at this project's Worker, plus `/mods/powershots.zip`. It never launches another game, never draws a substitute game, and never redirects players away.
 
-## Deployment settings for your existing `pvz.*.workers.dev` Worker
+A green CI check confirms the deployment package is generated correctly; it does **not** mean a complete playable Cocos game has been built.
 
-This project includes `wrangler.jsonc` for a static-asset Worker named `pvz`.
+## Cloudflare Workers Builds
 
-| Workers Builds setting | Value |
+| Setting | Value |
 | --- | --- |
-| Git repository | `tanawutmalirum29-ux/PvZ` |
+| GitHub repository | `tanawutmalirum29-ux/PvZ` |
 | Production branch | `main` |
-| Build command | `npm run build:cloudflare` |
+| Build command | Leave blank (the Wrangler config runs the build) |
 | Deploy command | `npx wrangler deploy` |
-| Assets directory | `dist/cloudflare` from `wrangler.jsonc` |
+| Worker name | `pvz` |
+| Static assets directory | `dist/cloudflare` |
 
-**The exact error from 2026-12-10 (`assets.directory ... dist/cloudflare does not exist`) is prevented at the repository level:** `wrangler.jsonc` now includes `build.command = "npm run build:cloudflare"`. As a result, even if Workers Builds has an **empty Build command** and goes straight to `npx wrangler deploy`, Wrangler runs the build before looking for the static-asset directory. Leave the Workers Builds **Build command blank** if you want to avoid doing the same build twice; keep **Deploy command `npx wrangler deploy`**. If you instead set the Workers Builds Build command, the Wrangler custom build command can be removed or both builds will run.
+The repository's `wrangler.jsonc` has `build.command = "npm run build:cloudflare"`, so Wrangler creates `dist/cloudflare` **before** uploading. This prevents the previous "assets.directory does not exist" failure, even when Workers Builds runs only the deploy command.
 
-The build succeeds in fallback mode without Cocos resources, but **only stages a redirect to the actual upstream PvZ Remake plus the Power Shots ZIP**. A successful deployment does not mean the full Cocos game has been hosted on your Worker.
+GitHub repository changes will reach the live Worker only when your Cloudflare Workers Builds Git connection deploys `main` successfully. Cloudflare account settings and deployment rights are separate from GitHub.
 
-Cloudflare Workers Builds Git/CI settings are stored in Cloudflare, not GitHub. Check **Cloudflare Dashboard → Workers & Pages → pvz → Settings → Build**. We cannot update a Worker deployment just by changing GitHub if that Cloudflare Git connection is not configured to deploy `main`.
+## Compile and host our actual game
 
-## How to host the genuine Cocos game at your Worker address
+The code alone is not a runnable Cocos build. Prepare a build machine with the compatible Cocos CLI/engine, Node 22, Python 3.10+, Pillow, NumPy and ffmpeg. The exact technical toolchain setup is documented in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Cocos web output must be built **from this repo**, including the current Mods and the in-game Install Mods control.
 
-1. Use the **exact Cocos CLI/engine forks** specified in upstream [Development and Builds](https://github.com/cheng1559/pvz-remake#-development-and-builds). The standalone `npm ci` does **not** install the `cocos` builder. The build machine needs the upstream Cocos 4 toolchain, Python/Pillow/NumPy/ffmpeg and Node 22.
-2. On your own build machine, with resource files you have the **right to use**, import resources:
-   
-   ```sh
-   npm ci
-   npm run build:content -- --pak /path/to/main.pak --exe /path/to/PlantsVsZombies.exe
-   npm run build:web:release
-   ```
-3. Inspect the real output at `build/web-mobile/` (it must contain `index.html`, `index.js`, `application.js`, `assets/main/index.js`, `assets/resources/config.json`, Cocos JS and the built base-resource ZIP). After confirming that you **have rights to publish all assets you are about to upload**:
-   
-   ```sh
-   npm run build:cloudflare
-   # Expected log: Staging the genuine Cocos PvZ Remake web release.
-   # dist/cloudflare/DEPLOYMENT_MODE.txt must say real-cocos
-   npx wrangler deploy
-   ```
+On a build machine where resource files and tooling are available:
 
-This uses the upstream `npm run package:pages` packager, which splits the large original resource archive into Cloudflare-compatible parts. It keeps all original Cocos gameplay, graphics, menus and Mod functionality instead of drawing its own simulation.
+```sh
+npm ci
+npm run build:content -- --pak /path/to/main.pak --exe /path/to/PlantsVsZombies.exe
+npm run build:web:release
+npm run build:cloudflare
+cat dist/cloudflare/DEPLOYMENT_MODE.txt
+# Expected: real-cocos
+npx wrangler deploy
+```
 
-**Rights are not interchangeable:** a lawful personal copy of a game does not by itself grant public redistribution rights for the game's copyrighted sprites, sounds or binary resources. For a public self-hosted build, provide an independently owned/licensed art pack or obtain the necessary distribution permissions. Never upload `main.pak`, `PlantsVsZombies.exe` or their extracted proprietary content to a public GitHub repo.
+The resource import command is for files you are lawfully allowed to use. **Owning a game copy does not by itself authorize publishing its copyrighted images, animations, characters, sounds or music to the public.** For a public Worker release, obtain appropriate distribution permission or substitute resources you own or have licensed; do not commit `main.pak` or an original game's executable to the public repository.
 
-## Mod #1 remains inside the real engine
+`npm run build:cloudflare` uses the existing Cocos `package:pages` pipeline to stage the genuine compiled release and split its large resource ZIP into Cloudflare-compatible pieces.
 
-The real Cocos game uses `mods/powershots/`, not JSON mock mods. The Mod's shooter events count each projectile by plant and set damage to `2^n` (n begins at 1), capped at `2^52` to keep finite exact integers. Its challenge is **200 × 50 buckethead zombies** with a limit on simultaneous active zombies. Install the packed `powershots.zip` using the built-in Cocos Mod manager. The real game's web template already exposes an **Install Mods** button.
+### Verification
 
-## CI checks
+```sh
+npm run test:cloudflare
+npm run test:server
+npm run mod:pack -- mods/powershots
+npm run mod:test -- dist/mods/powershots
+```
 
-GitHub Actions tests the Mod and the Cloudflare builder. It deliberately uses the redirect mode because the copyrighted game resources are not stored in Git. **A green GitHub Action is not evidence that the full PvZ game or its graphics has been deployed.**
+- `DEPLOYMENT_MODE.txt = real-cocos`: compiled original Cocos engine and gameplay assets are staged.
+- `DEPLOYMENT_MODE.txt = assets-required`: only a build-status page is staged (no game, no redirection).
+- A missing or incomplete Cocos release may not be represented as a playable game.
 
-The verified real-game packaging workflow is tested separately by `tests/tools/pages.test.ts`, including the large-ZIP splitter. The final real website should be checked visually and with `npm run verify:pages -- https://<your-deployed-origin> dist/cloudflare` after a rights-cleared release.
+## Mod #1: Power Shots
+
+The real ZIP Mod lives in [mods/powershots/](mods/powershots/). Every shooter plant counts its own projectile launches; shot number `n` deals `2^n` damage (capped at `2^52` for safe numeric state). The trial level defines 200 waves of 50 buckethead zombies (10,000 total), with a limit on active zombies.
+
+When the compiled Cocos game is running, use **Install Mods** or **Options → Mods → Import** to install `powershots.zip`, enable it, Apply, restart and launch:
+
+```text
+/level powershots:bucket-gauntlet
+```
+
+If only the status page is deployed, the ZIP remains downloadable at `/mods/powershots.zip` but cannot be played there until the real game build has been supplied.
+
+See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for source-code licensing and attribution.
