@@ -78,7 +78,7 @@ jobs:
       - run: npm run mod:test -- dist/mods/creatorchaos
       - run: npm run mod:pack -- mods/powershots
       - run: npm run mod:test -- dist/mods/powershots
-      - run: npm exec -- tsx --tsconfig tsconfig.server.json --test tests/powershots.test.ts tests/tools/pages.test.ts web/game-core.test.ts
+      - run: npm exec -- tsx --tsconfig tsconfig.server.json --test tests/powershots.test.ts tests/tools/pages.test.ts web/game-core.test.ts web/local-zip.test.ts
       - name: Build playable browser game from the original game server
         run: |
           npm run test:cloudflare
