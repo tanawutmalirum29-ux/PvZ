@@ -76,7 +76,7 @@ test('mod defines 200 batches of 50, and pausing spawn when capped',()=>{
   const parsed=parseGameplayLevels(baseLevels,definitions)
   const level=parsed.levels['powershots:bucket-gauntlet']
   assert.ok(level)
-  const configuration=level.rules
+  const configuration=level.rules!
   assert.equal(configuration.kind,ruleId)
   assert.equal(configuration.settings.batchSize,50,'the real level parser stores settings in rules.settings')
   rule.validate(configuration,level,definitions,'powershots:bucket-gauntlet.rules')
