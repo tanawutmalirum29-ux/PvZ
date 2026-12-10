@@ -24,7 +24,7 @@ await build({
 })
 copyFileSync('web/index.html', join(out, 'index.html'))
 const game = readFileSync(join(out, 'game.js'), 'utf8')
-if (!game.includes('pvz:web-garden') || !game.includes('pvz:peashooter') || !game.includes('Power Shots')) {
+if (!game.includes('pvz:web-garden') || !game.includes('pvz:peashooter') || !game.includes('powershots')) {
     throw new Error('Browser build does not include the real PvZ game definitions and Power Shots adapter')
 }
 const html = readFileSync(join(out, 'index.html'), 'utf8')

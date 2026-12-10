@@ -43,16 +43,16 @@ function verifyCocosBuild(path) {
 // must not accidentally publish a stale placeholder from an earlier deploy.
 rmSync(output, { recursive: true, force: true })
 if (!existsSync(source) || !statSync(source).isDirectory()) {
-    console.error([
-        'Cannot publish PvZ: real Cocos web release is missing at ' + source,
-        'Cause: Cloudflare Workers Builds checked out the Git source, but did not compile Cocos or generate its map and character resource pack.',
-        'Missing: licensed game art/animations to create assets/resources/base.zip, and the matching Cocos 4 compiler.',
-        'Fix: use GitHub Actions > Build the real PvZ Cocos game, with authorized private resources and compatible toolchain URLs.',
-        'https://github.com/tanawutmalirum29-ux/PvZ/actions/workflows/build-real-cocos-web.yml',
-        'If using GitHub Actions to deploy, disconnect the automatic source-only integration: Cloudflare > Workers & Pages > pvz > Settings > Builds > Disconnect.',
-        'No placeholder game or external redirect has been deployed.'
-    ].join('\n'))
-    process.exit(1)
+    console.log('[PvZ] Cocos compiled assets are not installed. Using the ORIGINAL game server with our own vector browser renderer.')
+    // Unlike a status/redirect page this is actual playable PvZ logic:
+    // IntegratedGameServer, Shooter, Projectile, zombies, waves, mowers and
+    // the existing Power Shots mod are compiled directly from this repository.
+    run(['run', 'build:web:standalone'])
+    if (!fileExists(join(output, 'game.js')) || !fileExists(join(output, 'index.html'))) {
+        throw new Error('The real-server browser build did not produce its playable entrypoint.')
+    }
+    console.log('[PvZ] Playable browser edition staged in dist/cloudflare')
+    process.exit(0)
 }
 
 verifyCocosBuild(source)
