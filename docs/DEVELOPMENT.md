@@ -19,19 +19,16 @@ Building the game needs Node.js, Python, the Cocos toolchain and the files of a 
 
 ## Toolchain
 
-PvZ Remake uses the `dev/pvz-remake` branch of both toolchain repositories. The game declares Creator `4.0.0-alpha.35` in `package.json`. The CLI reads its engine source from `packages/engine`.
+The source needs a **compatible Cocos 4 CLI and engine**, previously tested with the `dev/pvz-remake` revisions: CLI `409c35b`, engine `a2df3bd`. The game declares Creator `4.0.0-alpha.35` in `package.json`. This repository does **not** contain a copy of the full CLI/engine.
 
-| Repository | Role | Revision checked for v0.2.1 |
-| --- | --- | --- |
-| [cheng1559/cocos-cli](https://github.com/cheng1559/cocos-cli/tree/dev/pvz-remake) | Provides `cocos preview`, `cocos build` and `cocos make`, including IPA packaging. | [`409c35b`](https://github.com/cheng1559/cocos-cli/commit/409c35bdf1294df45809dc3dcbf1a7b7116c032f) |
-| [cheng1559/cocos4](https://github.com/cheng1559/cocos4/tree/dev/pvz-remake) | Supplies the runtime and native engine, including native cursors, pointer input for the low-resolution camera, audio streams for the tracker music, the macOS touch screen and trackpad scrolling, and fixes for DPI and audio playback. | [`a2df3bd`](https://github.com/cheng1559/cocos4/commit/a2df3bd432c1aa1947a8c53e22d52ba3acb7a188) |
-
-For a fresh toolchain, start outside the game repository. The CLI setup guide uses Node.js 22.17.0 and `node-gyp`. Its default `npm run init` selects the upstream engine from `repo.json`; the commands below instead place the game's fork in the engine slot and fetch the native libraries at the tag declared by both forks.
+Supply URLs for your own compatible copies or mirrors (with permission). No other developer's GitHub address is built into the game's player-facing website or these setup commands.
 
 ```sh
-git clone --branch dev/pvz-remake https://github.com/cheng1559/cocos-cli.git
+: "${PVZ_COCOS_CLI_GIT_URL:?Set a compatible Cocos CLI repository URL}"
+: "${PVZ_COCOS_ENGINE_GIT_URL:?Set a compatible Cocos engine repository URL}"
+git clone --branch dev/pvz-remake "$PVZ_COCOS_CLI_GIT_URL" cocos-cli
 cd cocos-cli
-git clone --branch dev/pvz-remake https://github.com/cheng1559/cocos4.git packages/engine
+git clone --branch dev/pvz-remake "$PVZ_COCOS_ENGINE_GIT_URL" packages/engine
 git clone --depth 1 --branch v4.0.0-10 https://github.com/cocos/cocos-engine-external.git packages/engine/native/external
 npm install -g node-gyp
 npm run install:engine
@@ -41,7 +38,14 @@ npm link
 cocos --help
 ```
 
-If you keep `cocos4` in a separate checkout, a directory symlink (or a junction on Windows) at `cocos-cli/packages/engine` can point to it. From the CLI root, run `git -C packages/engine remote get-url origin` and `git -C packages/engine rev-parse HEAD` to check which engine it will build.
+Verify the installed revisions:
+
+```sh
+git -C packages/engine rev-parse HEAD
+git rev-parse HEAD
+```
+
+Node.js 22.17+, Python 3.10+, Pillow, NumPy and ffmpeg are required. Without a compatible toolchain source and legal gameplay resources, `npm ci` alone cannot compile this game.
 
 ## Original game files
 

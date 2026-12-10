@@ -293,7 +293,7 @@ See [Architecture](docs/ARCHITECTURE.md).
 
 ### Setup
 
-The game uses Cocos 4 and TypeScript, including a compatible Cocos CLI and engine fork. See [Development and Builds](docs/DEVELOPMENT.md) for toolchain revision requirements and reproducible setup commands. Building a complete game also requires resources you are licensed to use and distribute.
+The game uses Cocos 4 and TypeScript, including a compatible Cocos CLI and engine fork. See [Development and Builds](docs/DEVELOPMENT.md) for toolchain requirements and setup commands using compatible toolchain copies that you provide. Building a complete game also requires resources you are licensed to use and distribute.
 
 Requirements: Node.js 22, Python 3.10+, Pillow, NumPy and ffmpeg. The following commands run **after** installing a compatible Cocos toolchain and preparing game resources.
 

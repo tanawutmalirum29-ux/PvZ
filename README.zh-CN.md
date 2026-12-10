@@ -293,7 +293,7 @@ flowchart LR
 
 ### 环境准备
 
-游戏使用 Cocos 4 和 TypeScript，依赖兼容的 Cocos CLI 与引擎分支。具体工具链版本和完整构建方法请参见 [开发文档](docs/DEVELOPMENT.zh-CN.md)。完整游戏构建还需要有权使用和分发的资源。
+游戏使用 Cocos 4 和 TypeScript，依赖兼容的 Cocos CLI 与引擎分支。具体工具链版本以及使用自行提供的兼容工具链构建项目的方法请参见 [开发文档](docs/DEVELOPMENT.zh-CN.md)。完整游戏构建还需要有权使用和分发的资源。
 
 环境要求：Node.js 22、Python 3.10+、Pillow、NumPy、ffmpeg。以下构建命令需要先安装兼容的 Cocos 工具链并准备游戏资源。
 
