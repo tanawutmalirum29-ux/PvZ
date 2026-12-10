@@ -1,15 +1,21 @@
-name: Validate Creator Chaos Mod
+name: Validate Mods and Web
 on:
   push:
-    branches: [import/pvz-remake, main]
+    branches: [feat/power-shots-cloudflare, main]
     paths:
       - 'mods/creatorchaos/**'
+      - 'mods/powershots/**'
+      - 'web/**'
+      - 'tools/build-cloudflare.mjs'
       - '.github/workflows/test-creator-mods.yml'
       - 'package.json'
       - 'package-lock.json'
   pull_request:
     paths:
       - 'mods/creatorchaos/**'
+      - 'mods/powershots/**'
+      - 'web/**'
+      - 'tools/build-cloudflare.mjs'
       - 'package.json'
       - 'package-lock.json'
 
@@ -29,10 +35,22 @@ jobs:
       - run: npm run typecheck:server
       - run: npm run mod:pack -- mods/creatorchaos
       - run: npm run mod:test -- dist/mods/creatorchaos
+      - run: npm run mod:pack -- mods/powershots
+      - run: npm run mod:test -- dist/mods/powershots
+      - run: npm run build:cloudflare
+      - run: node --test web/simulation.test.mjs
+      - run: test -f dist/cloudflare/index.html
       - name: Publish installable Creator Chaos Mod
         uses: actions/upload-artifact@v4
         with:
           name: creatorchaos-mod
           path: dist/mods/creatorchaos.zip
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish installable Power Shots Mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: powershots-mod
+          path: dist/mods/powershots.zip
           if-no-files-found: error
           retention-days: 30
