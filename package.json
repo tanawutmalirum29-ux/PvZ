@@ -52,13 +52,15 @@
         "compile:android:armv7:debug": "npm run build:android:armv7:debug && cocos make --platform android --dest build/android-armv7-debug",
         "compile:android:armv7:release": "npm run build:android:armv7:release && cocos make --platform android --dest build/android-armv7-release",
         "build:cloudflare": "node tools/build-cloudflare.mjs",
-        "test:cloudflare": "node --test tools/build-cloudflare.test.mjs"
+        "test:cloudflare": "node --test tools/build-cloudflare.test.mjs",
+        "build:web:standalone": "node tools/build-browser.mjs"
     },
     "license": "MIT",
     "devDependencies": {
         "@types/node": "^22.20.1",
         "tsx": "^4.23.1",
-        "typescript": "^5.9.3"
+        "typescript": "^5.9.3",
+        "esbuild": "0.28.1"
     },
     "dependencies": {
         "fflate": "0.8.3"
