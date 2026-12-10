@@ -18,6 +18,14 @@ The Cloudflare Git integration runs `npm ci`, then `npx wrangler deploy`, and Wr
 
 Build verification: `npm exec -- tsx --tsconfig tsconfig.server.json --test web/game-core.test.ts`, `npm run test:cloudflare`, and `wrangler deploy --dry-run`. A green build validates packaging and simulation logic; confirm actual gameplay in a live browser after Cloudflare deploy completes.
 
+## Play the browser version with the original artwork from your own local ZIP
+
+In the game, click **Use original graphics ZIP** and select the owner's authorized `assets/resources/base.zip`, produced by `npm run build:content` from a licensed original game installation, or a compatible locally built web ZIP containing that base pack. The importer in `web/local-zip.ts` reads the ZIP directory and lazily inflates only requested images; `web/original-art.ts` follows the **source project's original presentation definitions** for backgrounds and Reanim character parts. No graphics are downloaded from a third-party server; no player resource archives are uploaded to this Worker.
+
+The file may be cached privately in the browser's IndexedDB (`pvz-browser-personal-assets`), or discarded via **Remove graphics**. The default website remains functional without it, but its substitute vector preview is visually distinct from the Cocos game. We do **not** publicly distribute third-party copyrighted game assets, even though an upstream developer has a compiled `web.zip` attached to a GitHub release. The original author's software MIT license does not license EA game art.
+
+The browser art renderer supports background sprites, keyframe-based plant/zombie reanimations, attached shooter heads, shots, mowers and sun images from an imported pack. This is an ongoing browser adaptation; it does **not** claim perfect pixel parity with the full Cocos renderer, which remains available through the separate authorized Cocos-build workflows.
+
 ## Optional: full original Cocos graphics and animation release
 
 
