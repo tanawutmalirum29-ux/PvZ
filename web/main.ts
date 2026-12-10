@@ -165,7 +165,7 @@ function updateHud() {
         deck.append(button)
     })
 }
-function rectangle(x: number, y: number, w: number, h: number, fill: string, round = 0) {
+function rectangle(x: number, y: number, w: number, h: number, fill: string | CanvasGradient | CanvasPattern, round = 0) {
     ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, round); ctx.fill()
 }
 function ellipse(x: number, y: number, rx: number, ry: number, color: string, rot = 0) {
