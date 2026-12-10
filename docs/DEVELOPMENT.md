@@ -195,7 +195,7 @@ npm run build:web:debug
    It records the parts and the archive's hash in `dist/pages.json`. Staging fails when the build does not have exactly one `.zip` downloader to change, as can happen after a change to the base archive's loading or to the minifier.
 3. `npm run verify:pages -- <deployment URL>` checks a deployment: its entry files and engine are the staged ones, and its downloader joins the parts into the archive that was staged.
 
-A `v*` tag deploys the staged build from CI (`.github/workflows/build.yml`), after the other platforms build: first to a preview deployment, which is checked, then to production on the Pages project `pvz-remake`, which serves plants-vs-zombies.cc. The repository needs the secrets `CLOUDFLARE_API_TOKEN`, a token with Cloudflare Pages edit permission, and `CLOUDFLARE_ACCOUNT_ID`.
+For this repository, release deployment is controlled by our own [Cloudflare Worker configuration](../CLOUDFLARE.md). Do not treat the original project's release tags or external hosting as this project's deployment. The Worker publishes a genuine Cocos build only when the required licensed assets and compiled output are provided.
 
 ### Windows
 

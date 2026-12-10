@@ -195,7 +195,7 @@ npm run build:web:debug
    分片和基础内容包的哈希记录在 `dist/pages.json` 中。构建中找不到唯一一处可修改的 `.zip` 下载器时会报错，例如修改了基础内容包的加载方式或代码压缩工具之后。
 3. `npm run verify:pages -- <部署地址>` 检查一次部署：入口文件和引擎与准备好的文件一致，且部署中的下载器能把分片拼接成原来的基础内容包。
 
-推送 `v*` 标签时，CI（`.github/workflows/build.yml`）会在其他平台构建完成后部署这份构建：先部署为预览并检查，再部署到 Pages 项目 `pvz-remake` 的正式环境，即 plants-vs-zombies.cc。仓库需要配置密钥 `CLOUDFLARE_API_TOKEN`（具有 Cloudflare Pages 编辑权限的令牌）和 `CLOUDFLARE_ACCOUNT_ID`。
+本仓库使用自己的 [Cloudflare Worker 部署配置](../CLOUDFLARE.md)。旧项目的发布标签及外部网站与本项目部署无关；只有在准备好有权分发的资源与完整 Cocos 构建后，才能在本站部署真正的游戏。
 
 ### Windows
 
