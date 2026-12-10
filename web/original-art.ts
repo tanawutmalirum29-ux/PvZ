@@ -16,9 +16,9 @@ import type { PlantSnapshot, ZombieSnapshot, ProjectileSnapshot } from '@/shared
 
 interface ClipRef { reanimId: string; x?: number; y?: number; scale?: number }
 interface View { clips?: Record<string, ClipRef>; sprite?: string; scale?: number }
-const plants = plantViews as Record<string, View>
-const zombies = zombieViews as Record<string, View>
-const projectiles = projectileViews as Record<string, View>
+const plants = plantViews as unknown as Record<string, View>
+const zombies = zombieViews as unknown as Record<string, View>
+const projectiles = projectileViews as unknown as Record<string, View>
 const boards = boardViews as Record<string, { times?: Record<string, { background: string; backgroundX?: number }> }>
 
 /** Canvas-only keyframe sampling, matching the original animation's step/linear data. */
