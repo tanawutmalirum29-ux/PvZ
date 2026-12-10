@@ -12,28 +12,25 @@ function build(src, out) {
         env: { ...process.env, PVZ_COCOS_WEB_BUILD: src, PVZ_CLOUDFLARE_OUTPUT: out },
     })
 }
-test('Without Cocos assets, publish only our own status and never redirect visitors', () => {
+
+test('missing real Cocos assets fail deploy; no status HTML, redirect or fake game is emitted', () => {
     const temp = mkdtempSync(join(tmpdir(), 'pvz-cf-'))
     try {
         const src = join(temp, 'not-built'), out = join(temp, 'deploy')
+        mkdirSync(out)
+        writeFileSync(join(out, 'index.html'), '<h1>old fake placeholder</h1>')
         const run = build(src, out)
-        assert.equal(run.status, 0, run.stderr)
-        assert.match(readFileSync(join(out, 'DEPLOYMENT_MODE.txt'), 'utf8'), /^assets-required/)
-        const html = readFileSync(join(out, 'index.html'), 'utf8')
-        assert.match(html, /Game build not available yet/)
-        assert.match(html, /github\.com\/tanawutmalirum29-ux\/PvZ/)
-        assert.doesNotMatch(html, /plants-vs-zombies\.cc|cheng1559|http-equiv="refresh"/)
+        assert.notEqual(run.status, 0)
+        assert.match(run.stderr, /Cannot publish PvZ: real Cocos web release is missing/)
+        assert.equal(existsSync(join(out, 'index.html')), false)
         assert.equal(existsSync(join(out, '_redirects')), false)
-        assert.equal(existsSync(join(out, 'app.mjs')), false)
-        assert.equal(existsSync(join(out, 'style.css')), false)
-        assert.equal(existsSync(join(out, 'mods/powershots.zip')), true)
-        assert.equal(existsSync(join(root, 'web/index.html')), false)
+        assert.equal(existsSync(join(out, 'mods/powershots.zip')), false)
     } finally {
         rmSync(temp, { recursive: true, force: true })
     }
 })
 
-test('An incomplete Cocos build fails closed instead of being mistaken for the real game', () => {
+test('an incomplete Cocos build fails closed instead of publishing a false game', () => {
     const temp = mkdtempSync(join(tmpdir(), 'pvz-cf-incomplete-'))
     try {
         const src = join(temp, 'build'), out = join(temp, 'deploy')
@@ -41,15 +38,14 @@ test('An incomplete Cocos build fails closed instead of being mistaken for the r
         writeFileSync(join(src, 'index.html'), '<h1>imposter</h1>')
         const run = build(src, out)
         assert.notEqual(run.status, 0)
-        assert.match(run.stderr, /Incomplete Cocos release build/)
+        assert.match(run.stderr, /Incomplete Cocos web release/)
         assert.equal(existsSync(join(out, 'index.html')), false)
     } finally {
         rmSync(temp, { recursive: true, force: true })
     }
 })
 
-// Regression: Cloudflare Workers Builds may invoke only `npx wrangler deploy`.
-test("Wrangler's deploy command always builds the expected assets directory", () => {
+test('Wrangler always invokes the real Cocos build guard before deploying assets', () => {
     const config = JSON.parse(readFileSync(join(root, 'wrangler.jsonc'), 'utf8'))
     assert.equal(config.assets.directory, './dist/cloudflare')
     assert.equal(config.build?.command, 'npm run build:cloudflare')

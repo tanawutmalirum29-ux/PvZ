@@ -1,0 +1,143 @@
+name: Build the real PvZ Cocos game
+
+# Deliberately manual: the source repository does not include game resources
+# and cannot be compiled into a playable Cocos release by npm ci alone.
+# This uses an owner-controlled PRIVATE resource repository. It does not
+# download or redistribute somebody else's game art without permission.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Deploy the real game publicly to the pvz Cloudflare Worker (requires distribution rights)'
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pvz-real-cocos-web-release
+  cancel-in-progress: false
+
+jobs:
+  web:
+    name: Compile original Cocos game code and verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    steps:
+      - name: Validate owner-supplied build prerequisites
+        shell: bash
+        env:
+          GAME_REPO: ${{ vars.PVZ_GAME_FILES_REPO }}
+          GAME_TOKEN: ${{ secrets.PVZ_GAME_FILES_TOKEN }}
+          CLI_REPO: ${{ vars.PVZ_COCOS_CLI_URL }}
+          ENGINE_REPO: ${{ vars.PVZ_COCOS_ENGINE_URL }}
+          DISTRIBUTION_AUTHORIZED: ${{ vars.PVZ_PUBLIC_ASSETS_AUTHORIZED }}
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::Build the production PvZ source only from main."
+            exit 1
+          fi
+          if [[ -z "$GAME_REPO" || -z "$GAME_TOKEN" ]]; then
+            echo "::error::Set PVZ_GAME_FILES_REPO (private owner-controlled repository with main.pak and PlantsVsZombies.exe) and secret PVZ_GAME_FILES_TOKEN."
+            exit 1
+          fi
+          if [[ -z "$CLI_REPO" || -z "$ENGINE_REPO" ]]; then
+            echo "::error::Set PVZ_COCOS_CLI_URL and PVZ_COCOS_ENGINE_URL to compatible Cocos4 toolchain repositories you control/are authorized to use."
+            exit 1
+          fi
+          if [[ "$PUBLISH" == "true" ]]; then
+            if [[ "$DISTRIBUTION_AUTHORIZED" != "yes" ]]; then
+              echo "::error::Public deployment needs PVZ_PUBLIC_ASSETS_AUTHORIZED=yes, set only when you have legal redistribution rights to all bundled resources."
+              exit 1
+            fi
+            if [[ -z "$CF_TOKEN" || -z "$CF_ACCOUNT" ]]; then
+              echo "::error::Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets to deploy the genuine game."
+              exit 1
+            fi
+          fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.17.0
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Download the owner's private, licensed resource files
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.PVZ_GAME_FILES_REPO }}
+          token: ${{ secrets.PVZ_GAME_FILES_TOKEN }}
+          path: private-game-files
+          persist-credentials: false
+
+      - name: Validate and stage resources securely
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s private-game-files/main.pak || { echo "::error::Missing main.pak in private resource repo"; exit 1; }
+          test -s private-game-files/PlantsVsZombies.exe || { echo "::error::Missing PlantsVsZombies.exe in private resource repo"; exit 1; }
+          cp private-game-files/main.pak private-game-files/PlantsVsZombies.exe tools/
+          rm -rf private-game-files
+
+      - name: Install resource-conversion tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          python -m pip install pillow numpy
+          npm ci
+
+      - name: Convert source game resources into the real base Cocos Mod
+        run: npm run build:content
+
+      - name: Remove private original input files
+        if: always()
+        shell: bash
+        run: rm -f tools/main.pak tools/PlantsVsZombies.exe
+
+      - name: Install Cocos CLI and Cocos4 engine
+        uses: ./.github/actions/setup-cocos
+        with:
+          cli-url: ${{ vars.PVZ_COCOS_CLI_URL }}
+          engine-url: ${{ vars.PVZ_COCOS_ENGINE_URL }}
+
+      - name: Build the actual Cocos game and Power Shots Mod
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run build:web:release
+          npm run build:cloudflare
+          test "$(cat dist/cloudflare/DEPLOYMENT_MODE.txt)" = real-cocos
+          test -s dist/cloudflare/index.js
+          test -s dist/cloudflare/assets/main/index.js
+          test -s dist/cloudflare/mods/powershots.zip
+          grep -q 'GameCanvas' dist/cloudflare/index.html
+          grep -q 'pvz-install-mods' dist/cloudflare/index.html
+          npm run mod:test -- dist/mods/powershots
+          echo "Verified: genuine Cocos PvZ build, installed web template, and Power Shots ZIP."
+
+      - name: Deploy the genuine game to our Cloudflare Worker
+        if: ${{ inputs.publish }}
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test "$(cat dist/cloudflare/DEPLOYMENT_MODE.txt)" = real-cocos
+          npx --yes wrangler@4.172.1 deploy --config wrangler.jsonc
+
+      # IMPORTANT: Do not publish a web-build artifact publicly from a public
+      # repo. It may contain copyrighted assets even when privately acquired.
+      # A successful private test can be followed by an authorized deploy.

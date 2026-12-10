@@ -40,10 +40,13 @@ export function register({ host, assets }: Context): void {
         return result
     })
 
+    // parseLevelRule converts the source JSON's extra fields into rules.settings.
+    // Run the pacer in tutorial phase BEFORE the built-in spawn system,
+    // or a full batch could already have exceeded the active-zombie cap.
     registry.levelRules.register(assets.id, RULE, {
         validate(rule: any, level: any, _definitions: any, name: string) {
             const s = rule.settings
-            if (rule.count !== 200 || s.total !== 10000 || s.batchSize !== 50 ||
+            if (rule.kind !== RULE || rule.count !== 200 || s.total !== 10000 || s.batchSize !== 50 ||
                 !Number.isSafeInteger(s.intervalTicks) || s.intervalTicks < 50 ||
                 !Number.isSafeInteger(s.activeLimit) || s.activeLimit < 100 || s.activeLimit > 500 ||
                 Object.keys(s).some(key => !['total', 'batchSize', 'intervalTicks', 'activeLimit'].includes(key)) ||
@@ -59,7 +62,7 @@ export function register({ host, assets }: Context): void {
         },
         systems() {
             return [{
-                phase: 'spawn',
+                phase: 'tutorial',
                 system: {
                     id: 'powershots:wave-pacer',
                     run({ world, tick }: any) {

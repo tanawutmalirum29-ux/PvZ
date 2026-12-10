@@ -11,7 +11,7 @@
   </b></p>
 </div>
 
-**Build status:** The source and Mods are available. A self-hosted Cocos browser build is not included in Git because compiled engine files and redistributable gameplay resources are not present. The Cloudflare site does not redirect to another developer or substitute a separate game. See [CLOUDFLARE.md](CLOUDFLARE.md). Code license and attribution: [LICENSE](LICENSE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+**Build status:** The source and Mods are available. A self-hosted Cocos browser build is not included in Git because compiled engine files and redistributable gameplay resources are not present. Cloudflare deployment now rejects a release without the genuine compiled Cocos game instead of publishing a placeholder or another game. The real-game build workflow accepts owner-controlled, legally distributable resources. See [CLOUDFLARE.md](CLOUDFLARE.md). Code license and attribution: [LICENSE](LICENSE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## 🌻 Overview
 

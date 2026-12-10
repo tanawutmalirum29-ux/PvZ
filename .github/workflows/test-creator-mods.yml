@@ -2,7 +2,7 @@ name: Validate real PvZ Mods and Cloudflare deployment guard
 
 on:
   push:
-    branches: [fix/remove-old-developer-links, main]
+    branches: [feat/build-authentic-cocos-game, main]
     paths:
       - 'mods/creatorchaos/**'
       - 'mods/powershots/**'
@@ -15,6 +15,9 @@ on:
       - 'assets/scripts/app/GameApp.ts'
       - 'build-templates/web-mobile/**'
       - 'CLOUDFLARE.md'
+      - 'GAMEPLAY_SOURCE_MAP.md'
+      - '.github/actions/setup-cocos/**'
+      - '.github/workflows/build-real-cocos-web.yml'
       - 'README.md'
       - 'README.zh-CN.md'
       - 'THIRD_PARTY_NOTICES.md'
@@ -37,6 +40,9 @@ on:
       - 'assets/scripts/app/GameApp.ts'
       - 'build-templates/web-mobile/**'
       - 'CLOUDFLARE.md'
+      - 'GAMEPLAY_SOURCE_MAP.md'
+      - '.github/actions/setup-cocos/**'
+      - '.github/workflows/build-real-cocos-web.yml'
       - 'README.md'
       - 'README.zh-CN.md'
       - 'THIRD_PARTY_NOTICES.md'
@@ -65,24 +71,23 @@ jobs:
       - run: npm run mod:test -- dist/mods/creatorchaos
       - run: npm run mod:pack -- mods/powershots
       - run: npm run mod:test -- dist/mods/powershots
-      - run: npm exec -- tsx --test tests/powershots.test.ts tests/tools/pages.test.ts
-      - name: Build Cloudflare without redistributing third-party assets
-        run: npm run build:cloudflare
-      - name: Verify status page is never a replacement game
+      - run: npm exec -- tsx --tsconfig tsconfig.server.json --test tests/powershots.test.ts tests/tools/pages.test.ts
+      - name: Confirm a missing Cocos build fails closed
         run: |
           npm run test:cloudflare
-          test "$(cat dist/cloudflare/DEPLOYMENT_MODE.txt)" = assets-required
-          test ! -e dist/cloudflare/app.mjs
-          test ! -e dist/cloudflare/style.css
-          test -f dist/cloudflare/mods/powershots.zip
           node --check tools/build-cloudflare.mjs
-      - name: Verify direct Wrangler deployment builds assets (Cloudflare regression)
+          test ! -e dist/cloudflare/index.html
+      - name: Wrangler must not publish a fake game without compiled Cocos assets
+        shell: bash
         run: |
+          set -euo pipefail
           rm -rf dist/cloudflare
-          npx --yes wrangler@4.172.1 deploy --dry-run --outdir dist/wrangler-dry-run
-          test -f dist/cloudflare/index.html
-          test "$(cat dist/cloudflare/DEPLOYMENT_MODE.txt)" = assets-required
-          test -f dist/cloudflare/mods/powershots.zip
+          if npx --yes wrangler@4.172.1 deploy --dry-run --outdir dist/wrangler-dry-run > "$RUNNER_TEMP/wrangler.log" 2>&1; then
+            echo '::error::Unexpected successful deployment without a compiled Cocos game.'
+            exit 1
+          fi
+          grep -q 'Cannot publish PvZ: real Cocos web release is missing' "$RUNNER_TEMP/wrangler.log" || { cat "$RUNNER_TEMP/wrangler.log"; exit 1; }
+          test ! -e dist/cloudflare/index.html
       - name: Reject external-developer links on player-facing surfaces
         shell: bash
         run: |
@@ -96,6 +101,7 @@ jobs:
           grep -Fq 'github.com/tanawutmalirum29-ux/PvZ' assets/scripts/app/GameApp.ts
           grep -Fq "this project's GitHub repository" tools/pvz/ui-strings.json
           test ! -e dist/cloudflare/_redirects
+          test ! -e dist/cloudflare/index.html
       - name: Publish Power Shots ZIP for the genuine Cocos game
         uses: actions/upload-artifact@v4
         with:
@@ -108,12 +114,5 @@ jobs:
         with:
           name: creatorchaos-mod
           path: dist/mods/creatorchaos.zip
-          if-no-files-found: error
-          retention-days: 30
-      - name: Publish status-only Cloudflare handoff (not a game build)
-        uses: actions/upload-artifact@v4
-        with:
-          name: cloudflare-build-status
-          path: dist/cloudflare/
           if-no-files-found: error
           retention-days: 30
