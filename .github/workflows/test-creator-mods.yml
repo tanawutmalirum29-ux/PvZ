@@ -73,6 +73,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck:server
+      - run: npx tsc -p tsconfig.web.json
       - run: npm run mod:pack -- mods/creatorchaos
       - run: npm run mod:test -- dist/mods/creatorchaos
       - run: npm run mod:pack -- mods/powershots
@@ -81,6 +82,7 @@ jobs:
       - name: Build playable browser game from the original game server
         run: |
           npm run test:cloudflare
+          npm run build:cloudflare
           node --check tools/build-cloudflare.mjs
           node --check tools/build-browser.mjs
           test "$(cat dist/cloudflare/DEPLOYMENT_MODE.txt)" = real-server-browser
