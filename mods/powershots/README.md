@@ -19,4 +19,4 @@ Import `dist/mods/powershots.zip` through **Install Mods** in the web build (or 
 
 The Mod contains only gameplay data and scripts, not EA/PopCap assets. The upstream game still needs legitimately licensed original resources or fully independent replacements.
 
-The Cloudflare deployment uses the actual compiled Cocos game when a rights-cleared release is supplied. If the release is missing, the site displays a build status instead of another game or an external redirect. See [CLOUDFLARE.md](../../CLOUDFLARE.md).
+The Cloudflare deployment uses the actual compiled Cocos game when a rights-cleared release is supplied. If the actual Cocos release is missing, Cloudflare deployment fails explicitly instead of showing an unrelated game, redirect, or placeholder. See [CLOUDFLARE.md](../../CLOUDFLARE.md).

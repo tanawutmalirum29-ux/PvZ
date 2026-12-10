@@ -11,7 +11,7 @@
   </b></p>
 </div>
 
-**构建状态：** 本仓库已包含源代码及模组，但尚未包含完整的 Cocos 网页构建及可公开分发的美术音频资源。因此 Cloudflare 只展示部署状态，不跳转到其他开发者的网站，也不会显示另外制作的游戏。参见 [CLOUDFLARE.md](CLOUDFLARE.md)、[LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+**构建状态：** 本仓库已包含源代码及模组，但尚未包含完整的 Cocos 网页构建及可公开分发的美术音频资源。因此 Cloudflare 现在会拒绝没有真正 Cocos 游戏文件的部署，而不会把状态提示页或其他游戏当作可玩的游戏发布；项目提供专门的真实游戏构建流程来接入自己有权分发的资源。参见 [CLOUDFLARE.md](CLOUDFLARE.md)、[LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ## 🌻 项目简介
 
