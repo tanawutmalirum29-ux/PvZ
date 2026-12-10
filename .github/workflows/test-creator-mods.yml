@@ -9,6 +9,7 @@ on:
       - 'tools/build-cloudflare.mjs'
       - 'tools/build-cloudflare.test.mjs'
       - 'tools/installer/**'
+      - 'tools/pvz/ui-strings.json'
       - 'tests/powershots.test.ts'
       - 'tests/tools/pages.test.ts'
       - 'assets/scripts/app/GameApp.ts'
@@ -30,6 +31,7 @@ on:
       - 'tools/build-cloudflare.mjs'
       - 'tools/build-cloudflare.test.mjs'
       - 'tools/installer/**'
+      - 'tools/pvz/ui-strings.json'
       - 'tests/powershots.test.ts'
       - 'tests/tools/pages.test.ts'
       - 'assets/scripts/app/GameApp.ts'
@@ -87,11 +89,12 @@ jobs:
           set -euo pipefail
           if grep -E 'plants-vs-zombies[.]cc|github[.]com/cheng1559/pvz-remake|space[.]bilibili[.]com/3494365624273288' \
             README.md README.zh-CN.md CLOUDFLARE.md assets/scripts/app/GameApp.ts \
-            tools/build-cloudflare.mjs mods/creatorchaos/README.md; then
+            tools/build-cloudflare.mjs tools/pvz/ui-strings.json mods/creatorchaos/README.md; then
             echo "An external developer link was reintroduced to a public project surface." >&2
             exit 1
           fi
           grep -Fq 'github.com/tanawutmalirum29-ux/PvZ' assets/scripts/app/GameApp.ts
+          grep -Fq "this project's GitHub repository" tools/pvz/ui-strings.json
           test ! -e dist/cloudflare/_redirects
       - name: Publish Power Shots ZIP for the genuine Cocos game
         uses: actions/upload-artifact@v4
