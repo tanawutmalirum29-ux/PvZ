@@ -44,3 +44,11 @@ test('An incomplete Cocos build fails closed instead of being mistaken for the r
         rmSync(temp, { recursive: true, force: true })
     }
 })
+
+// Regression: Cloudflare Workers Builds may invoke only `npx wrangler deploy`.
+test("Wrangler's deploy command always builds the expected assets directory", () => {
+    const config = JSON.parse(readFileSync(join(root, 'wrangler.jsonc'), 'utf8'))
+    assert.equal(config.assets.directory, './dist/cloudflare')
+    assert.equal(config.build?.command, 'npm run build:cloudflare')
+    assert.equal(config.name, 'pvz')
+})
