@@ -52,6 +52,11 @@
     .modal h2{font-size:clamp(22px,4vw,30px);line-height:1.2;margin:0 0 12px}
     .modal p{color:#d3e2d2;margin:0 0 18px}
     .modal button{padding:12px 24px}
+    .artbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;background:#15382c;border:1px solid #d0e5b52c;border-radius:12px}
+    .artbar .artnote{flex:1;min-width:180px;font-size:12px;color:#bcd5bc}
+    .artbar .artnote strong{display:block;font-size:13px;color:#e5edcf}
+    .artbar button{font-size:12px}
+    .artbar input{display:none}
     .toast{min-height:28px;padding:8px 4px 0;color:#cce8ca;font-size:13px}
     .toast.warn{color:var(--danger)}
     .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:15px;color:#93ab9a;font-size:12px}
@@ -86,13 +91,21 @@
         <div class="stat"><div class="label">Current wave</div><div class="value" id="waves">0 / 5</div></div>
         <div class="stat"><div class="label">Enemies on lawn</div><div class="value" id="enemies">0</div></div>
       </div>
+      <div class="artbar">
+        <label class="btn primary" for="art-file" id="art-load-label">Use original graphics ZIP</label>
+        <input id="art-file" type="file" accept=".zip,application/zip" aria-label="Choose your licensed PvZ base.zip or compiled web ZIP">
+        <div class="artnote"><strong id="art-status">Original game artwork not installed on this device</strong>
+          Your licensed Cocos base.zip or web build is read locally and stored only in this browser. No game images are uploaded to this website.
+        </div>
+        <button class="btn" id="art-clear" type="button" disabled>Remove graphics</button>
+      </div>
       <div class="deck" id="deck" aria-label="Plant seed cards"></div>
       <div class="arena">
         <canvas id="lawn" width="800" height="640" tabindex="0" aria-label="Game lawn. Choose a plant card, then click a tile to plant; click falling suns to collect."></canvas>
         <div id="overlay" class="overlay">
           <div class="modal">
             <h2 id="overlay-title">Defend your garden</h2>
-            <p id="overlay-desc">Choose a seed card, then tap any open tile. Collect falling suns to afford more plants. Your mowers protect each lane once.</p>
+            <p id="overlay-desc">Choose a seed card, then tap any open tile. For the original lawn, plants and zombie animations, load a legally obtained resource ZIP from your own device. Without it, the simplified preview remains playable.</p>
             <button id="overlay-action" class="btn primary" type="button">Start playing</button>
           </div>
         </div>
@@ -100,7 +113,7 @@
       <div class="toast" id="toast" role="status" aria-live="polite">Select a card and tap a tile. Tap the suns to collect them.</div>
     </main>
     <footer class="foot">
-      <div class="legend"><span>🌻 Tap to collect sunlight</span><span>⌨ 1–6 selects a card</span><span>⏸ Space pauses</span></div>
+      <div class="legend"><span>🌻 Collect sunlight</span><span>⌨ 1–6 selects a card</span><span>⏸ Space pauses</span><span>Unofficial fan project, not endorsed by EA or PopCap.</span></div>
       <div>Open-source game logic · <a href="https://github.com/tanawutmalirum29-ux/PvZ" rel="noopener noreferrer">Project source</a> · Vector visuals are original to this browser edition.</div>
     </footer>
   </div>
