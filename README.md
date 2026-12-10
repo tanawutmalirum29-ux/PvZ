@@ -11,7 +11,7 @@
   </b></p>
 </div>
 
-**Build status:** The source and Mods are available. A self-hosted Cocos browser build is not included in Git because compiled engine files and redistributable gameplay resources are not present. Cloudflare deployment now rejects a release without the genuine compiled Cocos game instead of publishing a placeholder or another game. The real-game build workflow accepts owner-controlled, legally distributable resources. See [CLOUDFLARE.md](CLOUDFLARE.md). Code license and attribution: [LICENSE](LICENSE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+**Playable web edition:** Cloudflare builds this repository's actual TypeScript PvZ simulation, including real plants/zombies/projectiles and the Power Shots Mod, with an original vector renderer requiring no proprietary assets. The exact Cocos source is archived in [source/cocos-original-2026-12-10](https://github.com/tanawutmalirum29-ux/PvZ/tree/source/cocos-original-2026-12-10). The fully illustrated Cocos version still requires separately licensed game art, animations and its toolchain. See [CLOUDFLARE.md](CLOUDFLARE.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## 🌻 Overview
 
@@ -23,13 +23,13 @@ The current version is v0.2.1, with all 20 Day and Night levels of Adventure mod
 
 ### Web build
 
-The project is designed to run in web browsers after its genuine Cocos build and redistributable resources have been prepared. The Cloudflare project does not forward visitors to another developer's deployment. See [our deployment guide](CLOUDFLARE.md).
+**Play now:** `npm run build:cloudflare` builds a playable browser edition directly from the existing PvZ server logic, with original vector character drawings, three five-row levels, collecting suns, placing plants and Power Shots. It does not require the copyrighted Cocos art archive, never redirects to an unrelated game, and is not the full Cocos graphical release. See [our deployment guide](CLOUDFLARE.md).
 
 Player profiles, settings, and saved games are held in local browser storage; user-imported ZIP Mods are stored in IndexedDB.
 
 ### Download builds
 
-For releases published by this project, see [our GitHub Releases](https://github.com/tanawutmalirum29-ux/PvZ/releases). No playable self-hosted web build is claimed until it has been tested and deployed.
+For releases published by this project, see [our GitHub Releases](https://github.com/tanawutmalirum29-ux/PvZ/releases). The standalone browser build is produced by CI; verify the live Cloudflare deployment separately before claiming it is online.
 
 ### Build It Yourself
 

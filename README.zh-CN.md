@@ -11,7 +11,7 @@
   </b></p>
 </div>
 
-**构建状态：** 本仓库已包含源代码及模组，但尚未包含完整的 Cocos 网页构建及可公开分发的美术音频资源。因此 Cloudflare 现在会拒绝没有真正 Cocos 游戏文件的部署，而不会把状态提示页或其他游戏当作可玩的游戏发布；项目提供专门的真实游戏构建流程来接入自己有权分发的资源。参见 [CLOUDFLARE.md](CLOUDFLARE.md)、[LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+**可游玩网页版本：** Cloudflare 将直接构建本仓库真实的 TypeScript PvZ 游戏逻辑（植物、僵尸、弹丸、波次与 Power Shots），使用我们原创的矢量画面替代缺失的 Cocos 商用美术资源。完整的 Cocos 项目源代码已备份在 [source/cocos-original-2026-12-10](https://github.com/tanawutmalirum29-ux/PvZ/tree/source/cocos-original-2026-12-10)。完整版 Cocos 画面仍需要有权分发的图片、动画、音频和兼容工具链。参见 [CLOUDFLARE.md](CLOUDFLARE.md)。
 
 ## 🌻 项目简介
 
@@ -23,7 +23,7 @@ PvZ Remake 是《植物大战僵尸》PC 版的开源重制项目，以 Steam �
 
 ### 网页构建
 
-项目可在编译真正的 Cocos 游戏并准备好有权分发的资源后通过浏览器运行。Cloudflare 网站不会将用户转送到其他开发者的网站。参见 [本项目部署指南](CLOUDFLARE.md)。
+**网页版本：** `npm run build:cloudflare` 使用原项目的 TypeScript PvZ 服务端规则构建可玩的浏览器版本。包括真实的种植/战斗/波次逻辑与三张网页关卡，画面为原创矢量绘制，不使用未授权的 Cocos 美术；它并非完整版 Cocos 画面。详见 [部署指南](CLOUDFLARE.md)。
 
 玩家档案、存档和设置存储在浏览器本地，手动安装的 ZIP 模组存储在 IndexedDB。
 
