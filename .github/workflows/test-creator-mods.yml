@@ -29,3 +29,10 @@ jobs:
       - run: npm run typecheck:server
       - run: npm run mod:pack -- mods/creatorchaos
       - run: npm run mod:test -- dist/mods/creatorchaos
+      - name: Publish installable Creator Chaos Mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: creatorchaos-mod
+          path: dist/mods/creatorchaos.zip
+          if-no-files-found: error
+          retention-days: 30
