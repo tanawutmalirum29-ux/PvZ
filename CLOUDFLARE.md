@@ -21,6 +21,10 @@ This project includes `wrangler.jsonc` for a static-asset Worker named `pvz`.
 | Deploy command | `npx wrangler deploy` |
 | Assets directory | `dist/cloudflare` from `wrangler.jsonc` |
 
+**The exact error from 2026-12-10 (`assets.directory ... dist/cloudflare does not exist`) is prevented at the repository level:** `wrangler.jsonc` now includes `build.command = "npm run build:cloudflare"`. As a result, even if Workers Builds has an **empty Build command** and goes straight to `npx wrangler deploy`, Wrangler runs the build before looking for the static-asset directory. Leave the Workers Builds **Build command blank** if you want to avoid doing the same build twice; keep **Deploy command `npx wrangler deploy`**. If you instead set the Workers Builds Build command, the Wrangler custom build command can be removed or both builds will run.
+
+The build succeeds in fallback mode without Cocos resources, but **only stages a redirect to the actual upstream PvZ Remake plus the Power Shots ZIP**. A successful deployment does not mean the full Cocos game has been hosted on your Worker.
+
 Cloudflare Workers Builds Git/CI settings are stored in Cloudflare, not GitHub. Check **Cloudflare Dashboard → Workers & Pages → pvz → Settings → Build**. We cannot update a Worker deployment just by changing GitHub if that Cloudflare Git connection is not configured to deploy `main`.
 
 ## How to host the genuine Cocos game at your Worker address
