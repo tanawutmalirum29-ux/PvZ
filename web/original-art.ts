@@ -175,10 +175,12 @@ export class OriginalArt {
         const view = plants[plant.typeId]
         if (!view?.clips) return false
         const x = plant.x + 40, y = plant.y + 55
-        const primary = view.clips.body ?? view.clips.idle ?? view.clips.armed ??
-            view.clips.buried ?? Object.values(view.clips)[0]
+        const bodyState = plant.animations?.body
+        const primary = view.clips[bodyState?.clip ?? 'body'] ?? view.clips.body ?? view.clips.idle ??
+            view.clips.armed ?? view.clips.buried ?? Object.values(view.clips)[0]
+        const playedTime = bodyState?.rate ? bodyState.time / bodyState.rate : time
         const scale = view.scale ?? 1
-        const drawn = this.drawClip(ctx, primary, x, y, time, scale)
+        const drawn = this.drawClip(ctx, primary, x, y, playedTime, scale)
         // Peashooters have a separately attached head animation. Its original
         // source is loaded from the same Reanim bundle (never re-drawn).
         const head = view.clips.idleHead
@@ -186,10 +188,12 @@ export class OriginalArt {
             const base = primary ? this.clip(primary.reanimId) : undefined
             const track = base?.tracks.find(t => t.id === 'anim_stem')
             const anchor = track ? sampleArtTrack(track,
-                ((time % base!.durationSeconds) + base!.durationSeconds) % base!.durationSeconds) : null
+                ((playedTime % base!.durationSeconds) + base!.durationSeconds) % base!.durationSeconds) : null
             const hx = x + (anchor?.x ?? 0) * scale
             const hy = y - (anchor?.y ?? 0) * scale
-            return this.drawClip(ctx, head, hx, hy, time, scale) || drawn
+            const headState = plant.animations?.idleHead
+            const headTime = headState?.rate ? headState.time / headState.rate : time
+            return this.drawClip(ctx, head, hx, hy, headTime, scale) || drawn
         }
         return drawn
     }
@@ -197,18 +201,22 @@ export class OriginalArt {
     drawZombie(ctx: CanvasRenderingContext2D, zombie: ZombieSnapshot, time: number): boolean {
         const view = zombies[zombie.typeId]
         if (!view?.clips) return false
-        const primary = zombie.state === 'eating' ? view.clips.eat ?? view.clips.walk :
-            zombie.state === 'dying' ? view.clips.death ?? view.clips.walk :
+        const bodyState = zombie.animations?.body
+        const primary = view.clips[bodyState?.clip ?? ''] ??
+            (zombie.state === 'eating' ? view.clips.eat : undefined) ??
+            (zombie.state === 'dying' ? view.clips.death : undefined) ??
             view.clips.walk ?? view.clips.idle ?? Object.values(view.clips)[0]
         if (!primary) return false
+        const playedTime = bodyState?.rate ? bodyState.time / bodyState.rate : time
         const hide = new Set<string>()
-        if (zombie.typeId === 'pvz:buckethead') hide.add('anim_cone')
+        if (zombie.helmHealth <= 0) { hide.add('anim_cone'); hide.add('anim_bucket') }
+        else if (zombie.typeId === 'pvz:buckethead') hide.add('anim_cone')
         else if (zombie.typeId === 'pvz:conehead') hide.add('anim_bucket')
         else { hide.add('anim_cone'); hide.add('anim_bucket') }
         ctx.save()
         ctx.globalAlpha *= zombie.alpha
         if (zombie.chilled) ctx.filter = 'saturate(.7) hue-rotate(175deg)'
-        const drawn = this.drawClip(ctx, primary, zombie.x + 46, zombie.y + 70, time, 1, hide)
+        const drawn = this.drawClip(ctx, primary, zombie.x + 46, zombie.y + 70, playedTime, 1, hide)
         ctx.restore()
         return drawn
     }
