@@ -1,15 +1,20 @@
-name: Validate Mods and Web
+name: Validate real PvZ Mods and Cloudflare deployment guard
+
 on:
   push:
-    branches: [feat/power-shots-cloudflare, main]
+    branches: [fix/cloudflare-use-real-cocos, main]
     paths:
       - 'mods/creatorchaos/**'
       - 'mods/powershots/**'
-      - 'web/**'
       - 'tools/build-cloudflare.mjs'
+      - 'tools/build-cloudflare.test.mjs'
+      - 'tools/installer/**'
       - 'tests/powershots.test.ts'
+      - 'tests/tools/pages.test.ts'
       - 'assets/scripts/app/GameApp.ts'
-      - 'build-templates/web-mobile/index.html'
+      - 'build-templates/web-mobile/**'
+      - 'CLOUDFLARE.md'
+      - 'wrangler.jsonc'
       - '.github/workflows/test-creator-mods.yml'
       - 'package.json'
       - 'package-lock.json'
@@ -17,11 +22,16 @@ on:
     paths:
       - 'mods/creatorchaos/**'
       - 'mods/powershots/**'
-      - 'web/**'
       - 'tools/build-cloudflare.mjs'
+      - 'tools/build-cloudflare.test.mjs'
+      - 'tools/installer/**'
       - 'tests/powershots.test.ts'
+      - 'tests/tools/pages.test.ts'
       - 'assets/scripts/app/GameApp.ts'
-      - 'build-templates/web-mobile/index.html'
+      - 'build-templates/web-mobile/**'
+      - 'CLOUDFLARE.md'
+      - 'wrangler.jsonc'
+      - '.github/workflows/test-creator-mods.yml'
       - 'package.json'
       - 'package-lock.json'
 
@@ -43,30 +53,35 @@ jobs:
       - run: npm run mod:test -- dist/mods/creatorchaos
       - run: npm run mod:pack -- mods/powershots
       - run: npm run mod:test -- dist/mods/powershots
-      - run: npm exec -- tsx --test tests/powershots.test.ts
-      - run: npm run build:cloudflare
-      - run: node --test web/simulation.test.mjs
-      - run: node --check web/app.mjs
-      - run: node --check tools/build-cloudflare.mjs
-      - run: test -f dist/cloudflare/index.html
-      - name: Publish installable Creator Chaos Mod
-        uses: actions/upload-artifact@v4
-        with:
-          name: creatorchaos-mod
-          path: dist/mods/creatorchaos.zip
-          if-no-files-found: error
-          retention-days: 30
-      - name: Publish installable Power Shots Mod
+      - run: npm exec -- tsx --test tests/powershots.test.ts tests/tools/pages.test.ts
+      - name: Build Cloudflare handoff (no proprietary resources in Git)
+        run: npm run build:cloudflare
+      - name: Verify redirect is never a replacement game
+        run: |
+          npm run test:cloudflare
+          test "$(cat dist/cloudflare/DEPLOYMENT_MODE.txt)" = upstream-redirect
+          test ! -e dist/cloudflare/app.mjs
+          test ! -e dist/cloudflare/style.css
+          test -f dist/cloudflare/mods/powershots.zip
+          node --check tools/build-cloudflare.mjs
+      - name: Publish Power Shots ZIP for the genuine Cocos game
         uses: actions/upload-artifact@v4
         with:
           name: powershots-mod
           path: dist/mods/powershots.zip
           if-no-files-found: error
           retention-days: 30
-      - name: Publish Cloudflare site preview
+      - name: Publish Creator Chaos ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: cloudflare-site
+          name: creatorchaos-mod
+          path: dist/mods/creatorchaos.zip
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish redirect-only Cloudflare handoff (not a game build)
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-upstream-handoff
           path: dist/cloudflare/
           if-no-files-found: error
           retention-days: 30
