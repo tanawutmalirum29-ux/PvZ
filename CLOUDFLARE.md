@@ -29,6 +29,31 @@ For an authorized public deployment also set variable PVZ_PUBLIC_ASSETS_AUTHORIZ
 
 It does not publicly upload a compiled build as a GitHub artifact.
 
+
+## Alternative: deploy an existing compiled Cocos build (no Cocos compiler needed on CI)
+
+If you have already built this **exact fork** of the Cocos game with legally redistributable art and animation, you can skip rebuilding the engine in GitHub Actions. Use [Deploy prebuilt genuine PvZ Cocos game](.github/workflows/deploy-prebuilt-cocos-web.yml).
+
+Prepare an owner-controlled **private** GitHub repository containing:
+
+```text
+pvz-source-commit.txt            # Full SHA of the exact PvZ source used to compile
+build/web-mobile/index.html
+build/web-mobile/index.js
+build/web-mobile/application.js
+build/web-mobile/src/
+build/web-mobile/assets/
+build/web-mobile/cocos-js/
+```
+
+At the moment you compile the game, record the SHA of this project's source as follows: `git rev-parse HEAD > pvz-source-commit.txt`. Place this text file in the root of the private release repository alongside `build/web-mobile`. Do not invent or reuse a SHA: the workflow rejects a build from a different commit to prevent accidentally publishing an outdated or unrelated game.
+
+Set `PVZ_PREBUILT_REPO` (Actions variable, `owner/private-repo`) and `PVZ_PREBUILT_TOKEN` (Actions secret granting **Contents: Read** access) in this project's GitHub settings. Large legitimate resource files can be stored via Git LFS in that private repository. Start **Deploy prebuilt genuine PvZ Cocos game** with `Publish=false` to verify the assets before any public upload. For `Publish=true`, you must also set the same Cloudflare credentials and `PVZ_PUBLIC_ASSETS_AUTHORIZED=yes` (only when you really have the redistribution rights).
+
+This workflow stages the genuine Cocos HTML/JS/compiled engine and the actual base.zip, then invokes the existing resource-chunking tool and packages `powershots.zip`. It does not invent new sprites or a stand-in gameplay renderer, and it does not publicly upload compiled game artifacts through GitHub Actions.
+
+**Important:** The private release repository and a real, authorized compiled game are still necessary. Neither workflow can reconstruct missing original artwork from TypeScript source alone.
+
 ## Local build option
 
 With the compatible Cocos CLI already installed, and resources you are allowed to use:
