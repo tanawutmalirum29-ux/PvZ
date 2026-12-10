@@ -19,4 +19,4 @@ Import `dist/mods/powershots.zip` through **Install Mods** in the web build (or 
 
 The Mod contains only gameplay data and scripts, not EA/PopCap assets. The upstream game still needs legitimately licensed original resources or fully independent replacements.
 
-The Cloudflare **Content Lab** at `web/` is an original, self-drawn browser simulation with its own safe JSON Mod installer; its JSON files are not interchangeable with the Cocos game's ZIP Mods.
+The Cloudflare deployment uses the actual compiled Cocos game when a rights-cleared release is supplied. If the release is missing, the site displays a build status instead of another game or an external redirect. See [CLOUDFLARE.md](../../CLOUDFLARE.md).

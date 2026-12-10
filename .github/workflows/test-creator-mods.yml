@@ -2,7 +2,7 @@ name: Validate real PvZ Mods and Cloudflare deployment guard
 
 on:
   push:
-    branches: [fix/cloudflare-use-real-cocos, main]
+    branches: [fix/remove-old-developer-links, main]
     paths:
       - 'mods/creatorchaos/**'
       - 'mods/powershots/**'
@@ -14,6 +14,8 @@ on:
       - 'assets/scripts/app/GameApp.ts'
       - 'build-templates/web-mobile/**'
       - 'CLOUDFLARE.md'
+      - 'README.md'
+      - 'README.zh-CN.md'
       - 'wrangler.jsonc'
       - '.github/workflows/test-creator-mods.yml'
       - 'package.json'
@@ -30,6 +32,8 @@ on:
       - 'assets/scripts/app/GameApp.ts'
       - 'build-templates/web-mobile/**'
       - 'CLOUDFLARE.md'
+      - 'README.md'
+      - 'README.zh-CN.md'
       - 'wrangler.jsonc'
       - '.github/workflows/test-creator-mods.yml'
       - 'package.json'
@@ -54,12 +58,12 @@ jobs:
       - run: npm run mod:pack -- mods/powershots
       - run: npm run mod:test -- dist/mods/powershots
       - run: npm exec -- tsx --test tests/powershots.test.ts tests/tools/pages.test.ts
-      - name: Build Cloudflare handoff (no proprietary resources in Git)
+      - name: Build Cloudflare without redistributing third-party assets
         run: npm run build:cloudflare
-      - name: Verify redirect is never a replacement game
+      - name: Verify status page is never a replacement game
         run: |
           npm run test:cloudflare
-          test "$(cat dist/cloudflare/DEPLOYMENT_MODE.txt)" = upstream-redirect
+          test "$(cat dist/cloudflare/DEPLOYMENT_MODE.txt)" = assets-required
           test ! -e dist/cloudflare/app.mjs
           test ! -e dist/cloudflare/style.css
           test -f dist/cloudflare/mods/powershots.zip
@@ -69,7 +73,7 @@ jobs:
           rm -rf dist/cloudflare
           npx --yes wrangler@4.172.1 deploy --dry-run --outdir dist/wrangler-dry-run
           test -f dist/cloudflare/index.html
-          test "$(cat dist/cloudflare/DEPLOYMENT_MODE.txt)" = upstream-redirect
+          test "$(cat dist/cloudflare/DEPLOYMENT_MODE.txt)" = assets-required
           test -f dist/cloudflare/mods/powershots.zip
       - name: Publish Power Shots ZIP for the genuine Cocos game
         uses: actions/upload-artifact@v4
@@ -85,10 +89,10 @@ jobs:
           path: dist/mods/creatorchaos.zip
           if-no-files-found: error
           retention-days: 30
-      - name: Publish redirect-only Cloudflare handoff (not a game build)
+      - name: Publish status-only Cloudflare handoff (not a game build)
         uses: actions/upload-artifact@v4
         with:
-          name: cloudflare-upstream-handoff
+          name: cloudflare-build-status
           path: dist/cloudflare/
           if-no-files-found: error
           retention-days: 30
