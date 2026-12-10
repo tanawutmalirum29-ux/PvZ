@@ -1,0 +1,366 @@
+{
+  "creatorchaos:pea-horde": {
+    "persistent": false,
+    "achievements": false,
+    "board": "pvz:frontyard",
+    "time": "day",
+    "lawnMower": "pvz:lawnmower",
+    "activeRows": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "startingSun": 250,
+    "seedPackets": [
+      "pvz:peashooter",
+      "pvz:sunflower",
+      "pvz:wallnut",
+      "pvz:cherrybomb"
+    ],
+    "initialPlants": [
+      {
+        "seedId": "pvz:peashooter",
+        "row": 0,
+        "column": 1
+      },
+      {
+        "seedId": "pvz:peashooter",
+        "row": 1,
+        "column": 1
+      },
+      {
+        "seedId": "pvz:peashooter",
+        "row": 2,
+        "column": 1
+      },
+      {
+        "seedId": "pvz:peashooter",
+        "row": 3,
+        "column": 1
+      },
+      {
+        "seedId": "pvz:peashooter",
+        "row": 4,
+        "column": 1
+      }
+    ],
+    "firstWaveTicks": 1,
+    "waves": [
+      {
+        "zombies": [
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal"
+        ]
+      },
+      {
+        "zombies": [
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead"
+        ]
+      },
+      {
+        "zombies": [
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead"
+        ],
+        "flagWave": true
+      }
+    ],
+    "award": {
+      "kind": "seed",
+      "id": "pvz:repeater"
+    }
+  },
+  "creatorchaos:wallnut-fortress": {
+    "persistent": false,
+    "achievements": false,
+    "board": "pvz:frontyard",
+    "time": "day",
+    "lawnMower": "pvz:lawnmower",
+    "activeRows": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "startingSun": 500,
+    "seedPackets": [
+      "pvz:wallnut",
+      "pvz:peashooter",
+      "pvz:cherrybomb",
+      "pvz:sunflower"
+    ],
+    "initialPlants": [
+      {
+        "seedId": "pvz:wallnut",
+        "row": 0,
+        "column": 5
+      },
+      {
+        "seedId": "pvz:wallnut",
+        "row": 1,
+        "column": 5
+      },
+      {
+        "seedId": "pvz:wallnut",
+        "row": 2,
+        "column": 5
+      },
+      {
+        "seedId": "pvz:wallnut",
+        "row": 3,
+        "column": 5
+      },
+      {
+        "seedId": "pvz:wallnut",
+        "row": 4,
+        "column": 5
+      }
+    ],
+    "firstWaveTicks": 1,
+    "waves": [
+      {
+        "zombies": [
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal"
+        ]
+      },
+      {
+        "zombies": [
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead"
+        ]
+      },
+      {
+        "zombies": [
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead"
+        ],
+        "flagWave": true
+      }
+    ],
+    "award": {
+      "kind": "seed",
+      "id": "pvz:repeater"
+    }
+  },
+  "creatorchaos:armored-stampede": {
+    "persistent": false,
+    "achievements": false,
+    "board": "pvz:frontyard",
+    "time": "day",
+    "lawnMower": "pvz:lawnmower",
+    "activeRows": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "startingSun": 9990,
+    "seedPackets": [
+      "pvz:repeater",
+      "pvz:snowpea",
+      "pvz:wallnut",
+      "pvz:cherrybomb",
+      "pvz:sunflower"
+    ],
+    "initialPlants": [
+      {
+        "seedId": "pvz:repeater",
+        "row": 0,
+        "column": 1
+      },
+      {
+        "seedId": "pvz:repeater",
+        "row": 1,
+        "column": 1
+      },
+      {
+        "seedId": "pvz:repeater",
+        "row": 2,
+        "column": 1
+      },
+      {
+        "seedId": "pvz:repeater",
+        "row": 3,
+        "column": 1
+      },
+      {
+        "seedId": "pvz:repeater",
+        "row": 4,
+        "column": 1
+      },
+      {
+        "seedId": "pvz:snowpea",
+        "row": 0,
+        "column": 2
+      },
+      {
+        "seedId": "pvz:snowpea",
+        "row": 1,
+        "column": 2
+      },
+      {
+        "seedId": "pvz:snowpea",
+        "row": 2,
+        "column": 2
+      },
+      {
+        "seedId": "pvz:snowpea",
+        "row": 3,
+        "column": 2
+      },
+      {
+        "seedId": "pvz:snowpea",
+        "row": 4,
+        "column": 2
+      }
+    ],
+    "firstWaveTicks": 1,
+    "waves": [
+      {
+        "zombies": [
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead"
+        ]
+      },
+      {
+        "zombies": [
+          "pvz:normal",
+          "pvz:normal",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:pole_vaulter",
+          "pvz:pole_vaulter"
+        ]
+      },
+      {
+        "zombies": [
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:conehead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:buckethead",
+          "pvz:pole_vaulter",
+          "pvz:pole_vaulter",
+          "pvz:pole_vaulter"
+        ],
+        "flagWave": true
+      }
+    ],
+    "award": {
+      "kind": "seed",
+      "id": "pvz:repeater"
+    }
+  }
+}
