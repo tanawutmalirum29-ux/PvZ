@@ -32,7 +32,7 @@ export function sampleArtTrack(track: ReanimTrack, seconds: number): ReanimKeyfr
         else hi = mid - 1
     }
     const a = frames[lo]
-    if (!a.sprite || a.alpha <= 0) return null
+    if (a.alpha <= 0) return null
     const b = frames[lo + 1]
     if (!b || a.interpolation === 'step' || seconds <= a.timeSeconds) return a
     const f = Math.max(0, Math.min(1, (seconds - a.timeSeconds) / (b.timeSeconds - a.timeSeconds)))
