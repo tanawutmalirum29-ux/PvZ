@@ -1,0 +1,8 @@
+{
+  "gameplay": {
+    "levels": "assets/gameplay/levels.json"
+  },
+  "presentation": {
+    "levels": "assets/presentation/levels.json"
+  }
+}
