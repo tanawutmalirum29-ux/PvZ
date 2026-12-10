@@ -1,8 +1,8 @@
 /**
  * Stages the web Release build for Cloudflare Pages, and checks a deployment of it.
  *
- * Pages takes no file over 25 MiB, and the base archive is larger. Staging copies the build without it and writes the
- * archive as 16 MiB parts, named by their hash, in the archive's folder. The built game's `.zip` downloader then
+ * Pages takes no file over 25 MiB. Staging always writes the real Cocos base archive as
+ * 16 MiB parts, named by their hash, even if a reduced licensed asset pack is smaller than 25 MiB. The built game's `.zip` downloader then
  * fetches the parts and joins them when it is asked for the archive. The engine `cc.js` is staged again under a name
  * with its hash, because `_headers` lets browsers keep `/cocos-js/*` for a year.
  */
@@ -65,11 +65,19 @@ if(zipURL.pathname===${JSON.stringify(`/${archive}`)}){
 /** Stages the web build in `source` into `target`, which it empties first. */
 export function stagePages(source: string, target: string, limit = PAGES_FILE_LIMIT, partSize = PAGES_PART_SIZE): PagesStage {
     const files = filesIn(source)
-    const large = files.filter(file => statSync(join(source, file)).size > limit)
-    if (large.length !== 1 || !large[0].endsWith('.zip')) {
-        throw new Error(`Expected the base archive to be the one file over ${limit} bytes, found ${large.join(', ') || 'none'}`)
+    if (!Number.isInteger(limit) || !Number.isInteger(partSize) || limit <= 0 || partSize <= 0 || partSize > limit) {
+        throw new Error('Invalid Cloudflare file/part size limits')
     }
-    const archive = large[0]
+    // A minimal licensed game pack is still a valid resource archive; size
+    // alone must not decide which .zip is the game's base resource bundle.
+    const archives = files.filter(file => file.startsWith('assets/resources/') && file.endsWith('/base.zip'))
+    if (archives.length !== 1) {
+        throw new Error(`Expected exactly one Cocos base.zip in assets/resources, found ${archives.join(', ') || 'none'}`)
+    }
+    const archive = archives[0]
+    if (statSync(join(source, archive)).size === 0) throw new Error('Cocos base.zip is empty')
+    const tooLarge = files.filter(file => file !== archive && statSync(join(source, file)).size > limit)
+    if (tooLarge.length) throw new Error(`Non-resource files exceed Cloudflare limit of ${limit} bytes: ${tooLarge.join(', ')}`)
     rmSync(target, { recursive: true, force: true })
     for (const file of files) {
         if (file === archive) continue

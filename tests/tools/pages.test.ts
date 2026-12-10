@@ -70,10 +70,28 @@ test('staging splits the base archive into parts the deployed downloader joins',
     } finally { rmSync(root, { recursive: true, force: true }) }
 })
 
-test('staging wants the base archive to be the one file over the limit', () => {
-    const root = mkdtempSync(join(tmpdir(), 'pvz-pages-'))
+test('minimal Cocos base archive below the old size threshold is still packable and loadable', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'pvz-pages-small-'))
     try {
-        build(join(root, 'build'), randomBytes(1000))
-        assert.throws(() => stagePages(join(root, 'build'), join(root, 'pages'), 4000, 3000), /found none/)
+        const src = join(root, 'build'), out = join(root, 'pages')
+        build(src, randomBytes(1000))
+        const stage = stagePages(src, out, 4000, 3000)
+        assert.equal(stage.archive, ARCHIVE)
+        assert.deepEqual(stage.parts.map(([, size]) => size), [1000])
+        assert.equal(existsSync(join(out, ARCHIVE)), false)
+        await serve(out, origin => verifyPages(origin, out, stage))
+    } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('packaging refuses a missing base archive or an oversized non-resource file', () => {
+    const root = mkdtempSync(join(tmpdir(), 'pvz-pages-invalid-'))
+    try {
+        const src = join(root, 'build')
+        build(src, randomBytes(1000))
+        rmSync(join(src, ARCHIVE))
+        assert.throws(() => stagePages(src, join(root, 'pages'), 4000, 3000), /Expected exactly one Cocos base.zip/)
+        writeFileSync(join(src, ARCHIVE), randomBytes(1000))
+        writeFileSync(join(src, 'application.js'), randomBytes(5000))
+        assert.throws(() => stagePages(src, join(root, 'pages'), 4000, 3000), /Non-resource files exceed Cloudflare limit/)
     } finally { rmSync(root, { recursive: true, force: true }) }
 })
