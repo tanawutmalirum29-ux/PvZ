@@ -1,0 +1,31 @@
+name: Validate Creator Chaos Mod
+on:
+  push:
+    branches: [import/pvz-remake, main]
+    paths:
+      - 'mods/creatorchaos/**'
+      - '.github/workflows/test-creator-mods.yml'
+      - 'package.json'
+      - 'package-lock.json'
+  pull_request:
+    paths:
+      - 'mods/creatorchaos/**'
+      - 'package.json'
+      - 'package-lock.json'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck:server
+      - run: npm run mod:pack -- mods/creatorchaos
+      - run: npm run mod:test -- dist/mods/creatorchaos

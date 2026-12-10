@@ -1,0 +1,47 @@
+{
+  "creatorchaos:pea-horde": {
+    "intro": {
+      "sod": "pvz:background1",
+      "x": 12,
+      "y": 0,
+      "width": 773,
+      "sourceX": 232,
+      "rolls": [],
+      "readySetPlant": true,
+      "pan": false
+    },
+    "seedGuideSteps": [],
+    "lawnGuideSteps": [],
+    "advice": {}
+  },
+  "creatorchaos:wallnut-fortress": {
+    "intro": {
+      "sod": "pvz:background1",
+      "x": 12,
+      "y": 0,
+      "width": 773,
+      "sourceX": 232,
+      "rolls": [],
+      "readySetPlant": true,
+      "pan": false
+    },
+    "seedGuideSteps": [],
+    "lawnGuideSteps": [],
+    "advice": {}
+  },
+  "creatorchaos:armored-stampede": {
+    "intro": {
+      "sod": "pvz:background1",
+      "x": 12,
+      "y": 0,
+      "width": 773,
+      "sourceX": 232,
+      "rolls": [],
+      "readySetPlant": true,
+      "pan": false
+    },
+    "seedGuideSteps": [],
+    "lawnGuideSteps": [],
+    "advice": {}
+  }
+}
