@@ -35,7 +35,7 @@
   "MODS_LOAD_FAILED_HEADER": "Mods Failed to Load",
   "MODS_LOAD_FAILED_BODY": "These Mods failed to load and are not running:\n%s\nYou can check them in the Mod manager.",
   "ADVENTURE_THANKS_HEADER": "Thanks for Playing!",
-  "ADVENTURE_THANKS_BODY": "More levels are in development.\nFollow cheng1559/pvz-remake on GitHub for future updates.",
+  "ADVENTURE_THANKS_BODY": "More levels and experimental challenges are in development.\nFollow updates in this project's GitHub repository.",
   "ZOMBATAR_UNAVAILABLE_HEADER": "Zombatar",
   "ZOMBATAR_UNAVAILABLE_BODY": "Zombatar is not available yet.",
   "CHALLENGE_UNAVAILABLE": "This mode is not available yet.",
